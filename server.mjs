@@ -13,6 +13,9 @@ const INDEX_PATH = path.join(__dirname, 'index.html');
 const MAX_TIMING_BYTES = 2 * 1024 * 1024;
 const MAX_AUDIO_BYTES = 60 * 1024 * 1024;
 
+// PASTE API KEY BARU KAMU DI SINI
+const GROQ_API_KEY = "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"; 
+
 const NO_CACHE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate',
   Pragma: 'no-cache',
@@ -179,7 +182,7 @@ const server = http.createServer((req, res) => {
   }
 
   // =========================================================
-  // ENDPOINT BARU: AI AGENT SINKRONISASI (MENGGUNAKAN GROQ)
+  // ENDPOINT SINKRONISASI AI (WHISPER GROQ)
   // =========================================================
   if (url === '/api/auto-sync' && req.method === 'POST') {
     let body = '';
@@ -193,8 +196,7 @@ const server = http.createServer((req, res) => {
         const info = getActiveAudioInfo();
         if (!info || !fs.existsSync(info.path)) return sendJson(res, 400, { ok: false, error: 'Audio belum di-upload' });
 
-        const apiKey = process.env.GROQ_API_KEY;
-        if (!apiKey) return sendJson(res, 500, { ok: false, error: 'API Key Groq belum dipasang di Environment Render' });
+        if (!GROQ_API_KEY) return sendJson(res, 500, { ok: false, error: 'API Key Groq belum dipasang' });
 
         const audioBuffer = fs.readFileSync(info.path);
         const formData = new FormData();
@@ -202,11 +204,12 @@ const server = http.createServer((req, res) => {
         formData.append('model', 'whisper-large-v3');
         formData.append('response_format', 'verbose_json');
         formData.append('timestamp_granularities[]', 'word');
-        formData.append('prompt', lines.map(l => l.text).join(' ')); // AI Agent membaca teks agar tidak salah dengar
+        // Kasih tahu AI teks aslinya agar tidak salah dengar
+        formData.append('prompt', lines.map(l => l.text).join(' '));
 
         const groqRes = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
           method: 'POST',
-          headers: { 'Authorization': `Bearer ${apiKey}` },
+          headers: { 'Authorization': `Bearer ${GROQ_API_KEY}` },
           body: formData
         });
 
@@ -221,6 +224,7 @@ const server = http.createServer((req, res) => {
         let newLines = lines.map(l => ({ ...l }));
         let wordIndex = 0;
 
+        // Cocokkan lirik dengan timestamp AI
         for (let i = 0; i < newLines.length; i++) {
           const line = newLines[i];
           const lineWords = line.text.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(Boolean);
