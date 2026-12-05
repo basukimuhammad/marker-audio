@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Penanda Naskah &amp; Audio</title>
+<title>Penanda Naskah &amp; Audio (AI Agent)</title>
 <link rel="stylesheet" href="/fonts/fonts.css" />
 <style>
   :root {
@@ -173,7 +173,8 @@
       <div class="project-meta" id="projectMeta">Memuat proyek dan berkas audio...</div>
     </div>
     <div class="top-actions">
-      <button type="button" id="btnAutoSync" style="background: #2563EB; color: white; border-color: #2563EB; font-weight: bold;">✨ Auto-Sync (VAD)</button>
+      <!-- TOMBOL AI AGENT -->
+      <button type="button" id="btnAiTranscribe" style="background: #8B5CF6; color: white; border-color: #8B5CF6; font-weight: bold;">✨ Sinkronisasi Lirik (AI)</button>
       <button type="button" id="btnImport">Impor Teks</button>
       <button type="button" id="btnCopyJson">Salin JSON</button>
       <button type="button" id="btnCopyTs">Salin TS</button>
@@ -276,9 +277,9 @@
     <button type="button" id="btnCloseImport" aria-label="Tutup dialog">Tutup</button>
   </div>
   <label for="importTextarea" style="display:block; margin-bottom:8px; color:var(--muted); font-size:13px;">
-    Tempel teks lirik di sini (satu baris per baris):
+    Tempel teks naskah (satu baris per segmen), JSON timing, atau larik CAPTIONS TypeScript:
   </label>
-  <textarea id="importTextarea" class="import-area" placeholder="Baris pertama lirik&#10;Baris kedua lirik"></textarea>
+  <textarea id="importTextarea" class="import-area" placeholder="Baris pertama naskah&#10;Baris kedua naskah"></textarea>
   <div class="dialog-actions">
     <button type="button" id="btnCancelImport">Batal</button>
     <button type="button" class="primary" id="btnApplyImport">Terapkan Naskah</button>
@@ -326,10 +327,6 @@ let lastCanvasW = 0;
 let lastCanvasH = 0;
 let lastDpr = 0;
 let statusTimer = null;
-
-// Untuk VAD
-let channelData = null;
-let audioSampleRate = 44100;
 
 function escHtml(str) {
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -427,11 +424,7 @@ async function decodeAudioBuffer(arrayBuffer) {
   const buf = await ac.decodeAudioData(arrayBuffer);
   duration = buf.duration;
   data.durationSec = +duration.toFixed(2);
-  
   const ch = buf.getChannelData(0);
-  channelData = ch;
-  audioSampleRate = buf.sampleRate;
-
   const bars = 960;
   const step = Math.max(1, Math.floor(ch.length / bars));
   peaks = [];
@@ -613,7 +606,7 @@ function renderLines() {
     const empty = document.createElement('div');
     empty.className = 'empty-state';
     empty.innerHTML = `
-      <div>Belum ada baris naskah. Tambahkan baris baru, impor teks, atau gunakan <b>✨ Auto-Sync (VAD)</b> di pojok kanan atas!</div>
+      <div>Belum ada baris naskah. Tambahkan baris baru, impor teks, atau gunakan <b>✨ Sinkronisasi Lirik</b> di pojok kanan atas!</div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
         <button type="button" class="primary" id="emptyAddBtn">Tambah Baris Pertama</button>
         <button type="button" id="emptyImportBtn">Impor Teks</button>
@@ -1026,90 +1019,41 @@ document.getElementById('btnApplyImport').onclick = () => {
 };
 
 // ==========================================
-// FITUR AUTO-SYNC VAD (Voice Activity Detection)
+// FITUR AI AGENT (GROQ API)
 // ==========================================
-document.getElementById('btnAutoSync').onclick = () => {
-  if (!channelData) return alert('Audio belum dimuat atau masih diproses.');
-  if (!data.lines.length) return alert('Naskah masih kosong.');
+document.getElementById('btnAiTranscribe').onclick = async () => {
+  if (!data.lines.length) return alert('Masukkan lirik/naskah terlebih dahulu (bisa copy dari Google).');
+  if (getDur() <= 1) return alert('Audio belum dimuat.');
 
-  setBanner('info', 'Menganalisis gelombang suara untuk mencari titik hening (napas)...');
+  if (!confirm('AI Agent akan mendengarkan lagu dan mencocokkan lirik secara otomatis. Proses ini butuh waktu 5-15 detik. Lanjutkan?')) return;
+
+  const btn = document.getElementById('btnAiTranscribe');
+  const originalText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '⏳ Menganalisis...';
+  setBanner('info', 'AI Agent sedang bekerja. Mohon tunggu...');
   
-  setTimeout(() => {
-    try {
-      const stepSec = 0.05; // Resolusi 50 milidetik
-      const stepSamples = Math.floor(audioSampleRate * stepSec);
-      const rmsArray = [];
-      
-      // 1. Hitung Energy (RMS) dari audio
-      for (let i = 0; i < channelData.length; i += stepSamples) {
-        let sum = 0;
-        let count = 0;
-        for (let j = 0; j < stepSamples && (i + j) < channelData.length; j++) {
-          sum += channelData[i + j] * channelData[i + j];
-          count++;
-        }
-        rmsArray.push(Math.sqrt(sum / count));
-      }
+  try {
+    const res = await fetch('/api/auto-sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lines: data.lines })
+    });
+    const out = await res.json();
+    
+    if (!res.ok || !out.ok) throw new Error(out.error || 'Gagal sinkronisasi AI.');
 
-      // 2. Hitung bobot teks
-      const getTextWeight = (txt) => {
-        let weight = txt.length;
-        if (/[.?!]/.test(txt)) weight += 10; // Titik/tanya = jeda lebih panjang
-        if (/[,;:]/.test(txt)) weight += 5;  // Koma = jeda pendek
-        return weight;
-      };
-
-      const weights = data.lines.map(ln => getTextWeight(ln.text));
-      const totalWeight = weights.reduce((a, b) => a + b, 0);
-
-      let currentSampleIndex = 0;
-      let cumulativeWeight = 0;
-      
-      // 3. Bagi waktu dan tempelkan (snap) ke titik hening terdekat
-      data.lines.forEach((ln, idx) => {
-        cumulativeWeight += weights[idx];
-        const targetTime = (cumulativeWeight / totalWeight) * duration;
-        
-        let startTime = currentSampleIndex * stepSec;
-        let endTime = targetTime;
-
-        if (idx < data.lines.length - 1) {
-          let targetIdx = Math.floor(targetTime / stepSec);
-          let windowSize = Math.floor(1.5 / stepSec); // Cari dalam radius 1.5 detik
-          
-          let bestIdx = targetIdx;
-          let minEnergy = Infinity;
-          
-          let startSearch = Math.max(currentSampleIndex + 1, targetIdx - windowSize);
-          let endSearch = Math.min(rmsArray.length - 1, targetIdx + windowSize);
-          
-          for (let k = startSearch; k <= endSearch; k++) {
-            if (rmsArray[k] < minEnergy) {
-              minEnergy = rmsArray[k];
-              bestIdx = k;
-            }
-          }
-          
-          endTime = bestIdx * stepSec;
-          currentSampleIndex = bestIdx;
-        } else {
-          endTime = duration;
-        }
-        
-        if (endTime <= startTime) endTime = startTime + 0.1;
-        
-        ln.startSec = +startTime.toFixed(2);
-        ln.endSec = +endTime.toFixed(2);
-      });
-
-      renderLines();
-      drawWave();
-      setBanner('ok', '✨ Auto-Sync selesai! Waktu lirik disesuaikan dengan jeda napas.', { autoHideMs: 5000 });
-    } catch (err) {
-      console.error(err);
-      setBanner('err', 'Gagal melakukan Auto-Sync.');
-    }
-  }, 100);
+    data.lines = out.lines;
+    
+    renderLines();
+    drawWave();
+    setBanner('ok', '✨ Sinkronisasi AI berhasil! Lirik sudah otomatis mengikuti suara.', { autoHideMs: 5000 });
+  } catch (err) {
+    setBanner('err', err.message || 'Terjadi kesalahan saat sinkronisasi AI.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalText;
+  }
 };
 
 window.addEventListener('keydown', (e) => {
