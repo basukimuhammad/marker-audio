@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Penanda Naskah &amp; Audio (AI Auto-Sync)</title>
+<title>Penanda Naskah &amp; Audio</title>
 <link rel="stylesheet" href="/fonts/fonts.css" />
 <style>
   :root {
@@ -173,7 +173,7 @@
       <div class="project-meta" id="projectMeta">Memuat proyek dan berkas audio...</div>
     </div>
     <div class="top-actions">
-      <button type="button" id="btnAiTranscribe" style="background: #8B5CF6; color: white; border-color: #8B5CF6; font-weight: bold;">🤖 AI Auto-Lirik</button>
+      <button type="button" id="btnAutoSync" style="background: #2563EB; color: white; border-color: #2563EB; font-weight: bold;">✨ Auto-Sync (VAD)</button>
       <button type="button" id="btnImport">Impor Teks</button>
       <button type="button" id="btnCopyJson">Salin JSON</button>
       <button type="button" id="btnCopyTs">Salin TS</button>
@@ -234,7 +234,6 @@
         <div class="banner info show" id="statusBanner" role="status" aria-live="polite">
           <span id="statusText">Memuat data naskah dan gelombang audio...</span>
           <button type="button" id="btnRetry" style="display:none;">Coba Lagi</button>
-          <button type="button" id="btnCancelAi" style="display:none; background:var(--err-bg); color:var(--err-text); border-color:var(--err-text); padding: 4px 8px; min-height: 30px; font-size: 12px;">Batalkan AI</button>
         </div>
       </div>
 
@@ -277,9 +276,9 @@
     <button type="button" id="btnCloseImport" aria-label="Tutup dialog">Tutup</button>
   </div>
   <label for="importTextarea" style="display:block; margin-bottom:8px; color:var(--muted); font-size:13px;">
-    Tempel teks naskah (satu baris per segmen), JSON timing, atau larik CAPTIONS TypeScript:
+    Tempel teks lirik di sini (satu baris per baris):
   </label>
-  <textarea id="importTextarea" class="import-area" placeholder="Baris pertama naskah&#10;Baris kedua naskah"></textarea>
+  <textarea id="importTextarea" class="import-area" placeholder="Baris pertama lirik&#10;Baris kedua lirik"></textarea>
   <div class="dialog-actions">
     <button type="button" id="btnCancelImport">Batal</button>
     <button type="button" class="primary" id="btnApplyImport">Terapkan Naskah</button>
@@ -306,7 +305,6 @@ const searchInput = document.getElementById('searchInput');
 const statusBanner = document.getElementById('statusBanner');
 const statusText = document.getElementById('statusText');
 const btnRetry = document.getElementById('btnRetry');
-const btnCancelAi = document.getElementById('btnCancelAi');
 const btnPlay = document.getElementById('btnPlay');
 const btnTheme = document.getElementById('btnTheme');
 const quickTargetLabel = document.getElementById('quickTargetLabel');
@@ -329,12 +327,9 @@ let lastCanvasH = 0;
 let lastDpr = 0;
 let statusTimer = null;
 
-// Menyimpan data audio mentah untuk AI
+// Untuk VAD
 let channelData = null;
 let audioSampleRate = 44100;
-
-// Worker AI
-let aiWorker = null;
 
 function escHtml(str) {
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -356,7 +351,6 @@ function setBanner(kind, message, options = {}) {
   statusBanner.className = `banner show ${kind}`;
   statusText.textContent = message;
   btnRetry.style.display = options.retry ? 'inline-flex' : 'none';
-  btnCancelAi.style.display = options.showCancel ? 'inline-flex' : 'none';
   if (options.autoHideMs) {
     statusTimer = setTimeout(() => {
       if (statusText.textContent === message) statusBanner.className = 'banner';
@@ -367,7 +361,6 @@ function setBanner(kind, message, options = {}) {
 function clearBanner() {
   clearTimeout(statusTimer);
   statusBanner.className = 'banner';
-  btnCancelAi.style.display = 'none';
 }
 
 function applyTheme(theme) {
@@ -436,7 +429,7 @@ async function decodeAudioBuffer(arrayBuffer) {
   data.durationSec = +duration.toFixed(2);
   
   const ch = buf.getChannelData(0);
-  channelData = ch; // Simpan data mentah untuk AI
+  channelData = ch;
   audioSampleRate = buf.sampleRate;
 
   const bars = 960;
@@ -620,7 +613,7 @@ function renderLines() {
     const empty = document.createElement('div');
     empty.className = 'empty-state';
     empty.innerHTML = `
-      <div>Belum ada baris naskah. Tambahkan baris baru, impor teks, atau gunakan <b>🤖 AI Auto-Lirik</b> di pojok kanan atas untuk membuat lirik otomatis dari audio!</div>
+      <div>Belum ada baris naskah. Tambahkan baris baru, impor teks, atau gunakan <b>✨ Auto-Sync (VAD)</b> di pojok kanan atas!</div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
         <button type="button" class="primary" id="emptyAddBtn">Tambah Baris Pertama</button>
         <button type="button" id="emptyImportBtn">Impor Teks</button>
@@ -1033,150 +1026,90 @@ document.getElementById('btnApplyImport').onclick = () => {
 };
 
 // ==========================================
-// FITUR AI AUTO-LIRIK (XENOVA TRANSFORMERS DI WEB WORKER)
+// FITUR AUTO-SYNC VAD (Voice Activity Detection)
 // ==========================================
-const workerCode = `
-  let transcriber = null;
+document.getElementById('btnAutoSync').onclick = () => {
+  if (!channelData) return alert('Audio belum dimuat atau masih diproses.');
+  if (!data.lines.length) return alert('Naskah masih kosong.');
 
-  self.onmessage = async (e) => {
-    const { type, audioData } = e.data;
-    
-    if (type === 'start') {
-      try {
-        if (!transcriber) {
-          self.postMessage({ type: 'status', message: 'Mengunduh AI (hanya sekali)...' });
-          
-          // Mengimpor library secara dinamis (TIDAK menggunakan window)
-          const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
-          env.allowLocalModels = false;
-          env.useBrowserCache = true; 
-          
-          transcriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny', {
-            progress_callback: (data) => {
-              self.postMessage({ type: 'progress', data });
-            }
-          });
-        }
-        
-        self.postMessage({ type: 'status', message: 'AI sedang mendengarkan dan menganalisis suara...' });
-        
-        const output = await transcriber(audioData, {
-          language: 'indonesian',
-          task: 'transcribe',
-          return_timestamps: 'word',
-          chunk_length_s: 30,
-          stride_length_s: 5
-        });
-        
-        self.postMessage({ type: 'result', output });
-      } catch (err) {
-        self.postMessage({ type: 'error', error: err.message });
-      }
-    }
-  };
-`;
-
-document.getElementById('btnAiTranscribe').onclick = async () => {
-  if (!channelData) return alert('Harap upload audio terlebih dahulu.');
+  setBanner('info', 'Menganalisis gelombang suara untuk mencari titik hening (napas)...');
   
-  const btn = document.getElementById('btnAiTranscribe');
-  const originalText = btn.textContent;
-  btn.disabled = true;
-  btn.textContent = '⏳ Memuat AI...';
-  setBanner('info', 'Menyiapkan AI di latar belakang...', { showCancel: true });
-  
-  try {
-    if (!aiWorker) {
-      const blob = new Blob([workerCode], { type: 'application/javascript' });
-      // Harus menggunakan type: 'module' agar 'import' di dalam worker berfungsi
-      aiWorker = new Worker(URL.createObjectURL(blob), { type: 'module' });
+  setTimeout(() => {
+    try {
+      const stepSec = 0.05; // Resolusi 50 milidetik
+      const stepSamples = Math.floor(audioSampleRate * stepSec);
+      const rmsArray = [];
       
-      aiWorker.onmessage = (e) => {
-        const msg = e.data;
-        if (msg.type === 'progress') {
-          const pct = Math.round(msg.data.progress);
-          btn.textContent = `⏳ Unduh AI: ${pct}%`;
-          setBanner('info', `Mengunduh AI: ${pct}% (Berjalan di latar belakang, layar aman)`, { showCancel: true });
-        } else if (msg.type === 'status') {
-          btn.textContent = '⏳ Menganalisis...';
-          setBanner('info', msg.message, { showCancel: true });
-        } else if (msg.type === 'result') {
-          processAiResult(msg.output);
-          btn.disabled = false;
-          btn.textContent = originalText;
-          btnCancelAi.style.display = 'none';
-        } else if (msg.type === 'error') {
-          setBanner('err', `AI Gagal: ${msg.error}`);
-          btn.disabled = false;
-          btn.textContent = originalText;
-          btnCancelAi.style.display = 'none';
+      // 1. Hitung Energy (RMS) dari audio
+      for (let i = 0; i < channelData.length; i += stepSamples) {
+        let sum = 0;
+        let count = 0;
+        for (let j = 0; j < stepSamples && (i + j) < channelData.length; j++) {
+          sum += channelData[i + j] * channelData[i + j];
+          count++;
         }
+        rmsArray.push(Math.sqrt(sum / count));
+      }
+
+      // 2. Hitung bobot teks
+      const getTextWeight = (txt) => {
+        let weight = txt.length;
+        if (/[.?!]/.test(txt)) weight += 10; // Titik/tanya = jeda lebih panjang
+        if (/[,;:]/.test(txt)) weight += 5;  // Koma = jeda pendek
+        return weight;
       };
-    }
 
-    // Salin data audio (harus di-copy karena buffer asli akan di-transfer ke Worker)
-    const audioCopy = new Float32Array(channelData);
-    
-    // Kirim ke Worker
-    aiWorker.postMessage({ type: 'start', audioData: audioCopy }, [audioCopy.buffer]);
+      const weights = data.lines.map(ln => getTextWeight(ln.text));
+      const totalWeight = weights.reduce((a, b) => a + b, 0);
 
-  } catch (err) {
-    console.error(err);
-    setBanner('err', `Gagal memproses AI: ${err.message}`);
-    btn.disabled = false;
-    btn.textContent = originalText;
-  }
-};
-
-function processAiResult(output) {
-  const chunks = output.chunks || [];
-  const newLines = [];
-  let currentLineText = "";
-  let currentStart = 0;
-  
-  for (let i = 0; i < chunks.length; i++) {
-      const wordObj = chunks[i];
-      if (currentLineText === "") currentStart = wordObj.timestamp[0];
-      currentLineText += (currentLineText === "" ? "" : " ") + wordObj.text.trim();
+      let currentSampleIndex = 0;
+      let cumulativeWeight = 0;
       
-      if (/[.?!]/.test(wordObj.text) || currentLineText.length > 40 || i === chunks.length - 1) {
-          let end = wordObj.timestamp[1] || (currentStart + 2);
-          if (end <= currentStart) end = currentStart + 2;
+      // 3. Bagi waktu dan tempelkan (snap) ke titik hening terdekat
+      data.lines.forEach((ln, idx) => {
+        cumulativeWeight += weights[idx];
+        const targetTime = (cumulativeWeight / totalWeight) * duration;
+        
+        let startTime = currentSampleIndex * stepSec;
+        let endTime = targetTime;
+
+        if (idx < data.lines.length - 1) {
+          let targetIdx = Math.floor(targetTime / stepSec);
+          let windowSize = Math.floor(1.5 / stepSec); // Cari dalam radius 1.5 detik
           
-          newLines.push({
-              id: newLines.length + 1,
-              text: currentLineText,
-              startSec: +currentStart.toFixed(2),
-              endSec: +end.toFixed(2)
-          });
-          currentLineText = "";
-      }
-  }
+          let bestIdx = targetIdx;
+          let minEnergy = Infinity;
+          
+          let startSearch = Math.max(currentSampleIndex + 1, targetIdx - windowSize);
+          let endSearch = Math.min(rmsArray.length - 1, targetIdx + windowSize);
+          
+          for (let k = startSearch; k <= endSearch; k++) {
+            if (rmsArray[k] < minEnergy) {
+              minEnergy = rmsArray[k];
+              bestIdx = k;
+            }
+          }
+          
+          endTime = bestIdx * stepSec;
+          currentSampleIndex = bestIdx;
+        } else {
+          endTime = duration;
+        }
+        
+        if (endTime <= startTime) endTime = startTime + 0.1;
+        
+        ln.startSec = +startTime.toFixed(2);
+        ln.endSec = +endTime.toFixed(2);
+      });
 
-  if (newLines.length > 0) {
-    data.lines = newLines;
-    searchQuery = '';
-    searchInput.value = '';
-    selectedLineIndex = 0;
-    renderLines();
-    drawWave();
-    setBanner('ok', `✨ Berhasil! AI menghasilkan ${newLines.length} baris lirik.`, { autoHideMs: 5000 });
-  } else {
-    setBanner('err', 'AI tidak dapat mendeteksi suara yang jelas.');
-  }
-}
-
-// Tombol Batal AI
-btnCancelAi.onclick = () => {
-  if (aiWorker) {
-    aiWorker.terminate();
-    aiWorker = null;
-  }
-  const btn = document.getElementById('btnAiTranscribe');
-  btn.disabled = false;
-  btn.textContent = '🤖 AI Auto-Lirik';
-  setBanner('err', 'Proses AI dibatalkan oleh pengguna.');
-  btnCancelAi.style.display = 'none';
+      renderLines();
+      drawWave();
+      setBanner('ok', '✨ Auto-Sync selesai! Waktu lirik disesuaikan dengan jeda napas.', { autoHideMs: 5000 });
+    } catch (err) {
+      console.error(err);
+      setBanner('err', 'Gagal melakukan Auto-Sync.');
+    }
+  }, 100);
 };
 
 window.addEventListener('keydown', (e) => {
