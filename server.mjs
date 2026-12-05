@@ -13,9 +13,6 @@ const INDEX_PATH = path.join(__dirname, 'index.html');
 const MAX_TIMING_BYTES = 2 * 1024 * 1024;
 const MAX_AUDIO_BYTES = 60 * 1024 * 1024;
 
-// PASTE API KEY BARU KAMU DI SINI
-const GROQ_API_KEY = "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"; 
-
 const NO_CACHE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate',
   Pragma: 'no-cache',
@@ -182,7 +179,7 @@ const server = http.createServer((req, res) => {
   }
 
   // =========================================================
-  // ENDPOINT SINKRONISASI AI (WHISPER GROQ)
+  // ENDPOINT SINKRONISASI AI (WHISPER GROQ) - FUZZY MATCHING
   // =========================================================
   if (url === '/api/auto-sync' && req.method === 'POST') {
     let body = '';
@@ -196,7 +193,9 @@ const server = http.createServer((req, res) => {
         const info = getActiveAudioInfo();
         if (!info || !fs.existsSync(info.path)) return sendJson(res, 400, { ok: false, error: 'Audio belum di-upload' });
 
-        if (!GROQ_API_KEY) return sendJson(res, 500, { ok: false, error: 'API Key Groq belum dipasang' });
+        // MENGGUNAKAN ENVIRONMENT VARIABLE DARI RENDER
+        const apiKey = process.env.GROQ_API_KEY;
+        if (!apiKey) return sendJson(res, 500, { ok: false, error: 'API Key Groq belum dipasang di Environment Render' });
 
         const audioBuffer = fs.readFileSync(info.path);
         const formData = new FormData();
@@ -204,12 +203,11 @@ const server = http.createServer((req, res) => {
         formData.append('model', 'whisper-large-v3');
         formData.append('response_format', 'verbose_json');
         formData.append('timestamp_granularities[]', 'word');
-        // Kasih tahu AI teks aslinya agar tidak salah dengar
         formData.append('prompt', lines.map(l => l.text).join(' '));
 
         const groqRes = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
           method: 'POST',
-          headers: { 'Authorization': `Bearer ${GROQ_API_KEY}` },
+          headers: { 'Authorization': `Bearer ${apiKey}` },
           body: formData
         });
 
@@ -221,13 +219,20 @@ const server = http.createServer((req, res) => {
         const groqData = await groqRes.json();
         const words = groqData.words || []; 
         
+        if (!words.length) {
+            return sendJson(res, 400, { ok: false, error: 'AI tidak mendeteksi suara vokal dalam audio ini.' });
+        }
+
         let newLines = lines.map(l => ({ ...l }));
         let wordIndex = 0;
 
-        // Cocokkan lirik dengan timestamp AI
+        // Fungsi untuk membersihkan teks
+        const cleanTxt = (txt) => txt.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+        // Pencocokan Longgar (Fuzzy Matching)
         for (let i = 0; i < newLines.length; i++) {
           const line = newLines[i];
-          const lineWords = line.text.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(Boolean);
+          const lineWords = line.text.split(/\s+/).filter(Boolean).map(cleanTxt).filter(Boolean);
           if (!lineWords.length) continue;
 
           const firstTarget = lineWords[0];
@@ -236,19 +241,30 @@ const server = http.createServer((req, res) => {
           let foundStart = null;
           let foundEnd = null;
 
+          // Cari kata pertama
           for (let j = wordIndex; j < words.length; j++) {
-            const aiWord = words[j].word.toLowerCase().replace(/[^a-z0-9]/g, '');
-            if (aiWord === firstTarget) {
+            const aiWord = cleanTxt(words[j].word);
+            // Fuzzy match: cocokkan jika sama persis, atau 4 huruf pertamanya sama
+            const isMatch = (aiWord === firstTarget) || 
+                            (aiWord.length > 3 && firstTarget.length > 3 && aiWord.startsWith(firstTarget.substring(0, 4))) ||
+                            (firstTarget.includes(aiWord) && aiWord.length > 3);
+
+            if (isMatch) {
               foundStart = words[j].start;
               wordIndex = j; 
               break;
             }
           }
 
+          // Cari kata terakhir jika awal ketemu
           if (foundStart !== null) {
             for (let j = wordIndex; j < words.length; j++) {
-              const aiWord = words[j].word.toLowerCase().replace(/[^a-z0-9]/g, '');
-              if (aiWord === lastTarget) {
+              const aiWord = cleanTxt(words[j].word);
+              const isMatch = (aiWord === lastTarget) || 
+                              (aiWord.length > 3 && lastTarget.length > 3 && aiWord.startsWith(lastTarget.substring(0, 4))) ||
+                              (lastTarget.includes(aiWord) && aiWord.length > 3);
+
+              if (isMatch) {
                 foundEnd = words[j].end;
                 wordIndex = j + 1;
                 break;
@@ -256,9 +272,20 @@ const server = http.createServer((req, res) => {
             }
           }
 
+          // Terapkan waktu
           if (foundStart !== null) {
             line.startSec = +foundStart.toFixed(2);
             line.endSec = foundEnd !== null ? +foundEnd.toFixed(2) : +(line.startSec + 2).toFixed(2);
+          } else {
+            // Fallback: Jika benar-benar tidak ketemu, beri waktu berdasarkan baris sebelumnya agar tidak 0.00
+            console.log(`Gagal match: ${line.text}`);
+            if (i > 0) {
+                line.startSec = newLines[i - 1].endSec;
+                line.endSec = line.startSec + 2;
+            } else {
+                line.startSec = words[0].start || 0;
+                line.endSec = line.startSec + 2;
+            }
           }
         }
 
