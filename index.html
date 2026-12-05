@@ -1036,7 +1036,7 @@ document.getElementById('btnApplyImport').onclick = () => {
 };
 
 // ==========================================
-// FITUR AI AUTO-LIRIK (WHISPER DI BROWSER)
+// FITUR AI AUTO-LIRIK (DENGAN PROGRESS BAR)
 // ==========================================
 document.getElementById('btnAiTranscribe').onclick = async () => {
   if (!channelData) return alert('Harap upload dan putar audio terlebih dahulu agar AI bisa membacanya.');
@@ -1044,16 +1044,37 @@ document.getElementById('btnAiTranscribe').onclick = async () => {
   const btn = document.getElementById('btnAiTranscribe');
   const originalText = btn.textContent;
   btn.disabled = true;
-  btn.textContent = '⏳ Memuat AI...';
+  btn.textContent = '⏳ Menyiapkan AI...';
   
   try {
-    setBanner('info', 'Mengunduh model AI (hanya sekali). Mohon tunggu 10-30 detik...');
+    setBanner('info', 'Mengecek AI. Jika ini pertama kali, proses unduh akan memakan waktu...');
     
-    // Panggil pipeline AI (Xenova Whisper)
-    const transcriber = await window.pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny');
+    // Memuat AI beserta Callback Progress-nya
+    const transcriber = await window.pipeline(
+      'automatic-speech-recognition', 
+      'Xenova/whisper-tiny',
+      {
+        progress_callback: (data) => {
+          if (data.status === 'progress') {
+            // Menampilkan persentase unduhan di tombol & banner
+            const pct = Math.round(data.progress);
+            const loadedMB = (data.loaded / (1024 * 1024)).toFixed(1);
+            const totalMB = (data.total / (1024 * 1024)).toFixed(1);
+            
+            btn.textContent = `⏳ Unduh AI: ${pct}%`;
+            setBanner('info', `Mengunduh model AI (${pct}% - ${loadedMB}MB / ${totalMB}MB)... Jangan tutup halaman ini.`);
+          } else if (data.status === 'done') {
+            btn.textContent = '⏳ Menganalisis...';
+            setBanner('info', 'Unduhan AI selesai. AI sedang mendengarkan audio...');
+          }
+        }
+      }
+    );
     
+    // Beri jeda 100ms agar UI sempat update sebelum CPU bekerja keras
+    await new Promise(resolve => setTimeout(resolve, 100));
+
     btn.textContent = '⏳ Menganalisis Audio...';
-    setBanner('info', 'AI sedang mendengarkan audio dan menulis lirik...');
 
     // Format data audio ke Float32Array (format yang diminta AI)
     const audioFloat32 = new Float32Array(channelData);
@@ -1070,7 +1091,6 @@ document.getElementById('btnAiTranscribe').onclick = async () => {
     btn.textContent = '⏳ Menyusun Lirik...';
     
     // Olah hasil dari AI menjadi format baris lirik
-    // Kita gabungkan kata-kata menjadi potongan kalimat (baris)
     const chunks = output.chunks || [];
     const newLines = [];
     let currentLineText = "";
@@ -1078,7 +1098,6 @@ document.getElementById('btnAiTranscribe').onclick = async () => {
     
     for (let i = 0; i < chunks.length; i++) {
         const wordObj = chunks[i];
-        // Ambil teks dan timestamp
         if (currentLineText === "") currentStart = wordObj.timestamp[0];
         currentLineText += (currentLineText === "" ? "" : " ") + wordObj.text.trim();
         
