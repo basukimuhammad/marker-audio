@@ -173,7 +173,7 @@
       <div class="project-meta" id="projectMeta">Memuat proyek dan berkas audio...</div>
     </div>
     <div class="top-actions">
-      <button type="button" id="btnAutoDistribute" style="background: var(--accent-wash); border-color: var(--accent); color: var(--accent);">Bagi Waktu Otomatis</button>
+      <button type="button" id="btnAutoSync" style="background: var(--accent-wash); border-color: var(--accent); color: var(--accent); font-weight: bold;">✨ Auto-Sync (Deteksi Jeda)</button>
       <button type="button" id="btnImport">Impor Naskah</button>
       <button type="button" id="btnCopyJson">Salin JSON</button>
       <button type="button" id="btnCopyTs">Salin TS</button>
@@ -219,10 +219,9 @@
             <option value="1.25">1.25x</option>
           </select>
           
-          <!-- Fitur Akurasi: Kompensasi Reaksi -->
           <div style="display: flex; align-items: center; gap: 4px; background: var(--surface-well); padding: 4px 8px; border-radius: 4px; border: 1px solid var(--border);">
             <span style="font-size: 11px; font-weight: 700; color: var(--muted);">Reaksi (ms)</span>
-            <input type="number" id="reactionOffset" value="150" step="10" min="0" max="500" style="min-height: unset; height: 28px; width: 60px; padding: 0 4px; text-align: center; font-family: var(--font-mono); font-size: 13px; border: none; background: transparent;" title="Semakin besar angkanya, waktu penandaan akan otomatis dimundurkan. Berguna untuk kompensasi kelambatan jari.">
+            <input type="number" id="reactionOffset" value="150" step="10" min="0" max="500" style="min-height: unset; height: 28px; width: 60px; padding: 0 4px; text-align: center; font-family: var(--font-mono); font-size: 13px; border: none; background: transparent;" title="Semakin besar angkanya, waktu penandaan akan otomatis dimundurkan.">
           </div>
 
           <label class="file-btn" style="flex: 1;">
@@ -328,6 +327,10 @@ let lastCanvasH = 0;
 let lastDpr = 0;
 let statusTimer = null;
 
+// Variabel untuk menyimpan data audio mentah (untuk Auto-Sync)
+let channelData = null;
+let audioSampleRate = 44100;
+
 function escHtml(str) {
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -424,7 +427,11 @@ async function decodeAudioBuffer(arrayBuffer) {
   const buf = await ac.decodeAudioData(arrayBuffer);
   duration = buf.duration;
   data.durationSec = +duration.toFixed(2);
+  
   const ch = buf.getChannelData(0);
+  channelData = ch; // Menyimpan data mentah untuk Auto-Sync
+  audioSampleRate = buf.sampleRate;
+
   const bars = 960;
   const step = Math.max(1, Math.floor(ch.length / bars));
   peaks = [];
@@ -794,21 +801,14 @@ function addNewLine() {
 
 document.getElementById('btnAddLine').onclick = addNewLine;
 
-// PERBAIKAN 1: Menggunakan Kompensasi Reaksi & Tanpa Kedip
 function setQuickIn() {
   if (!data.lines.length || selectedLineIndex < 0) return;
   const ln = data.lines[selectedLineIndex];
-  
-  // Ambil nilai kompensasi reaksi dari input (default 0.15s)
   const offsetMs = Number(reactionOffsetInput.value) || 0;
   const offsetSec = offsetMs / 1000;
-  
-  // Mundurkan waktu sesuai offset untuk mengakomodasi kelambatan jari manusia
   ln.startSec = Math.max(0, +(audio.currentTime - offsetSec).toFixed(2));
-  
   if (ln.endSec < ln.startSec) ln.endSec = +(ln.startSec + 1.5).toFixed(2);
   
-  // Update UI tanpa renderLines() agar tidak berkedip
   const row = document.getElementById(`cue-row-${selectedLineIndex}`);
   if (row) {
     const startInp = row.querySelector('[data-field="startSec"]');
@@ -820,26 +820,21 @@ function setQuickIn() {
   drawWave();
 }
 
-// PERBAIKAN 2: Pindah baris mulus & Tanpa Kedip
 function setQuickOutAndNext() {
   if (!data.lines.length || selectedLineIndex < 0) return;
   const ln = data.lines[selectedLineIndex];
-  
   const offsetMs = Number(reactionOffsetInput.value) || 0;
   const offsetSec = offsetMs / 1000;
-  
   ln.endSec = Math.max(ln.startSec + 0.1, +(audio.currentTime - offsetSec).toFixed(2));
   
   if (selectedLineIndex < data.lines.length - 1) {
     selectedLineIndex += 1;
     renderLines(); 
-    // Scroll ke baris baru setelah DOM selesai dirender
     setTimeout(() => {
       const nextRow = document.getElementById(`cue-row-${selectedLineIndex}`);
       if (nextRow) nextRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }, 50);
   } else {
-    // Jika baris terakhir, cukup update UI
     const row = document.getElementById(`cue-row-${selectedLineIndex}`);
     if (row) {
       const endInp = row.querySelector('[data-field="endSec"]');
@@ -853,7 +848,6 @@ function setQuickOutAndNext() {
 document.getElementById('btnQuickIn').onclick = setQuickIn;
 document.getElementById('btnQuickOutNext').onclick = setQuickOutAndNext;
 
-// PERBAIKAN 3: Teleprompter Selalu Tampil Saat Dijeda / Dipilih
 function updateUI() {
   const t = audio.currentTime || 0;
   const dur = getDur();
@@ -875,9 +869,7 @@ function updateUI() {
     if (row) row.classList.toggle('playing', isAct);
   });
 
-  // Logika Teleprompter
   let displayIdx = activeIdx;
-  // Jika tidak ada yang aktif, tapi ada baris yang dipilih, tampilkan baris tersebut
   if (displayIdx === -1 && selectedLineIndex >= 0 && data.lines[selectedLineIndex]) {
     displayIdx = selectedLineIndex;
   }
@@ -885,19 +877,15 @@ function updateUI() {
   if (displayIdx >= 0) {
     const ln = data.lines[displayIdx];
     let chars = 0;
-    
     if (activeIdx === displayIdx) {
-      // Kalkulasi progres kata jika sedang aktif bermain
       const span = Math.max(0.01, ln.endSec - ln.startSec);
       const prog = Math.max(0, Math.min(1, (t - ln.startSec) / span));
       chars = Math.floor(prog * ln.text.length);
       prompterKicker.textContent = `BARIS #${String(displayIdx + 1).padStart(2, '0')} (SEDANG DIPUTAR)`;
     } else {
-      // Jika dijeda atau belum mulai, tampilkan semua teks
       chars = ln.text.length;
       prompterKicker.textContent = `BARIS #${String(displayIdx + 1).padStart(2, '0')} (TARGET PENANDAAN)`;
     }
-
     prompterCurrent.innerHTML = `<span class="prompter-spoken">${escHtml(ln.text.slice(0, chars))}</span><span class="prompter-rest">${escHtml(ln.text.slice(chars))}</span>`;
     const nextLn = data.lines[displayIdx + 1];
     prompterNext.textContent = nextLn ? `Berikutnya: ${nextLn.text}` : 'Berikutnya: akhir naskah';
@@ -1037,34 +1025,95 @@ document.getElementById('btnApplyImport').onclick = () => {
   }
 };
 
-// FITUR OTOMATIS: Bagi waktu berdasarkan panjang teks
-document.getElementById('btnAutoDistribute').onclick = () => {
+// ==========================================
+// FITUR AUTO-SYNC MURNI JS (RMS + SNAP TO SILENCE)
+// ==========================================
+document.getElementById('btnAutoSync').onclick = () => {
+  if (!channelData) return alert('Audio belum dimuat atau masih diproses.');
   if (!data.lines.length) return alert('Naskah masih kosong.');
-  const dur = getDur();
-  if (dur <= 1) return alert('Audio belum dimuat atau durasi tidak valid.');
 
-  if (!confirm('Ini akan menimpa waktu yang sudah ada dengan pembagian otomatis. Lanjutkan?')) return;
+  setBanner('info', 'Menganalisis gelombang suara untuk mencari titik hening (napas)...');
+  
+  // Beri jeda sedikit agar UI sempat update banner
+  setTimeout(() => {
+    try {
+      const stepSec = 0.02; // Resolusi 20 milidetik
+      const stepSamples = Math.floor(audioSampleRate * stepSec);
+      const rmsArray = [];
+      
+      // 1. Hitung Energy (RMS) dari audio
+      for (let i = 0; i < channelData.length; i += stepSamples) {
+        let sum = 0;
+        let count = 0;
+        for (let j = 0; j < stepSamples && (i + j) < channelData.length; j++) {
+          sum += channelData[i + j] * channelData[i + j];
+          count++;
+        }
+        rmsArray.push(Math.sqrt(sum / count));
+      }
 
-  const totalChars = data.lines.reduce((sum, ln) => sum + ln.text.length, 0);
-  if (totalChars === 0) return alert('Teks naskah kosong.');
+      // 2. Hitung bobot teks (Punctuation memberi jeda lebih panjang)
+      const getTextWeight = (txt) => {
+        let weight = txt.length;
+        if (/[.?!]/.test(txt)) weight += 10; // Titik/tanya = jeda panjang
+        if (/[,;:]/.test(txt)) weight += 5;  // Koma = jeda pendek
+        return weight;
+      };
 
-  const gapPerLine = 0.2;
-  const totalGap = gapPerLine * (data.lines.length - 1);
-  const availableDuration = Math.max(1, dur - totalGap);
+      const weights = data.lines.map(ln => getTextWeight(ln.text));
+      const totalWeight = weights.reduce((a, b) => a + b, 0);
 
-  let currentTime = 0;
+      let currentSampleIndex = 0;
+      let cumulativeWeight = 0;
+      
+      // 3. Bagi waktu dan tempelkan (snap) ke titik hening terdekat
+      data.lines.forEach((ln, idx) => {
+        cumulativeWeight += weights[idx];
+        const targetTime = (cumulativeWeight / totalWeight) * duration;
+        
+        let startTime = currentSampleIndex * stepSec;
+        let endTime = targetTime;
 
-  data.lines.forEach((ln) => {
-    const charRatio = ln.text.length / totalChars;
-    const lineDuration = Math.max(0.5, availableDuration * charRatio);
-    ln.startSec = +currentTime.toFixed(2);
-    ln.endSec = +(currentTime + lineDuration).toFixed(2);
-    currentTime += lineDuration + gapPerLine;
-  });
+        // Jika bukan baris terakhir, cari titik hening terdekat
+        if (idx < data.lines.length - 1) {
+          let targetIdx = Math.floor(targetTime / stepSec);
+          let windowSize = Math.floor(1.5 / stepSec); // Cari dalam radius 1.5 detik
+          
+          let bestIdx = targetIdx;
+          let minEnergy = Infinity;
+          
+          let startSearch = Math.max(currentSampleIndex + 1, targetIdx - windowSize);
+          let endSearch = Math.min(rmsArray.length - 1, targetIdx + windowSize);
+          
+          for (let k = startSearch; k <= endSearch; k++) {
+            if (rmsArray[k] < minEnergy) {
+              minEnergy = rmsArray[k];
+              bestIdx = k;
+            }
+          }
+          
+          endTime = bestIdx * stepSec;
+          currentSampleIndex = bestIdx;
+        } else {
+          // Baris terakhir langsung sampai akhir durasi
+          endTime = duration;
+        }
+        
+        // Pastikan durasi minimal 0.1 detik agar tidak error
+        if (endTime <= startTime) endTime = startTime + 0.1;
+        
+        ln.startSec = +startTime.toFixed(2);
+        ln.endSec = +endTime.toFixed(2);
+      });
 
-  renderLines();
-  drawWave();
-  setBanner('ok', 'Waktu berhasil dibagi otomatis! Silakan sesuaikan jika ada yang kurang pas.', { autoHideMs: 4000 });
+      renderLines();
+      drawWave();
+      setBanner('ok', 'Auto-Sync berhasil! Waktu disesuaikan dengan jeda napas pembicara.', { autoHideMs: 5000 });
+    } catch (err) {
+      console.error(err);
+      setBanner('err', 'Gagal melakukan Auto-Sync.');
+    }
+  }, 100);
 };
 
 window.addEventListener('keydown', (e) => {
