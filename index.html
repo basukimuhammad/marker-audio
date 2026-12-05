@@ -53,690 +53,112 @@
     --err-text: #FCA5A5;
   }
 
-  * {
-    box-sizing: border-box;
-  }
-
-  body {
-    margin: 0;
-    padding: clamp(12px, 2.5vw, 24px);
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--font-sans);
-    font-size: clamp(14px, 1.4vw, 15px);
-    line-height: 1.5;
-  }
-
-  button,
-  select,
-  label[for],
-  .file-btn,
-  .wave-box {
-    cursor: pointer;
-  }
-
-  button:disabled,
-  select:disabled,
-  input:disabled {
-    cursor: not-allowed;
-    opacity: 0.55;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  .skip-link {
-    position: absolute;
-    left: -9999px;
-    top: 8px;
-    background: var(--accent);
-    color: var(--accent-ink);
-    padding: 10px 14px;
-    border-radius: 4px;
-    font-weight: 700;
-    z-index: 100;
-  }
-
-  .skip-link:focus {
-    left: 12px;
-  }
-
-  .page {
-    max-width: 1260px;
-    margin: 0 auto;
-  }
-
-  .masthead {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 12px 20px;
-    padding-bottom: 14px;
-    margin-bottom: clamp(14px, 2.5vw, 22px);
-    border-bottom: 2px solid var(--ink);
-  }
-
-  .brand-kicker {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--accent);
-    margin-bottom: 2px;
-  }
-
-  h1 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(24px, 3.6vw, 34px);
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    line-height: 1.1;
-  }
-
-  .project-meta {
-    margin-top: 4px;
-    font-size: 13px;
-    color: var(--muted);
-    word-break: break-word;
-  }
-
-  .top-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
-
-  .studio-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 430px) minmax(0, 1fr);
-    gap: clamp(16px, 2.5vw, 26px);
-    align-items: start;
-  }
-
-  .deck-column {
-    position: sticky;
-    top: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .sheet {
-    background: var(--surface);
-    border: 1.5px solid var(--ink);
-    border-radius: 6px;
-    padding: clamp(14px, 2.2vw, 18px);
-  }
-
-  .timecode-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    margin-bottom: 10px;
-  }
-
-  .timecode-now {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-size: clamp(24px, 3.2vw, 32px);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1;
-  }
-
-  .timecode-total {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--muted);
-  }
-
-  .zoom-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-    flex-wrap: wrap;
-  }
-
-  .zoom-label {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--muted);
-  }
-
-  .zoom-pills {
-    display: flex;
-    gap: 6px;
-  }
-
-  .zoom-btn {
-    min-height: 44px;
-    min-width: 44px;
-    padding: 6px 10px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-  }
-
-  .zoom-btn.active {
-    background: var(--ink);
-    color: var(--surface);
-    border-color: var(--ink);
-  }
-
-  .wave-box {
-    position: relative;
-    width: 100%;
-    height: clamp(118px, 16vw, 148px);
-    background: var(--surface-well);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    overflow: hidden;
-    touch-action: none;
-  }
-
-  canvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-
-  .transport-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 12px;
-  }
-
-  .transport-row.secondary {
-    margin-top: 8px;
-    padding-top: 10px;
-    border-top: 1px solid var(--rule);
-  }
-
-  button,
-  select,
-  input[type="number"],
-  input[type="text"],
-  input[type="search"],
-  textarea {
-    font-family: var(--font-sans);
-    font-size: 14px;
-    border-radius: 4px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--ink);
-    min-height: 44px;
-    padding: 8px 12px;
-  }
-
-  button {
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    transition: background-color 0.12s ease, border-color 0.12s ease;
-  }
-
-  button:hover:not(:disabled) {
-    background: var(--surface-well);
-  }
-
-  button:active:not(:disabled) {
-    transform: translateY(1px);
-  }
-
-  button.primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-ink);
-  }
-
-  button.primary:hover:not(:disabled) {
-    background: var(--accent-hover);
-    border-color: var(--accent-hover);
-  }
-
-  button.ink-btn {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--surface);
-  }
-
-  button.ink-btn:hover:not(:disabled) {
-    opacity: 0.9;
-  }
-
-  button.danger:hover:not(:disabled) {
-    background: var(--err-bg);
-    color: var(--err-text);
-    border-color: var(--err-text);
-  }
-
-  .file-btn {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 8px 14px;
-    border-radius: 4px;
-    border: 1px solid var(--border);
-    background: var(--surface-well);
-    color: var(--ink);
-    font-weight: 600;
-    font-size: 14px;
-  }
-
-  .file-btn:hover {
-    border-color: var(--ink);
-  }
-
-  .file-btn input[type="file"] {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    width: 100%;
-    height: 100%;
-    cursor: pointer;
-  }
-
-  .banner {
-    display: none;
-    margin-top: 10px;
-    padding: 10px 12px;
-    border-radius: 4px;
-    border: 1px solid var(--border);
-    font-size: 13px;
-    font-weight: 600;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .banner.show {
-    display: flex;
-  }
-
-  .banner.ok {
-    background: var(--ok-bg);
-    color: var(--ok-text);
-    border-color: var(--ok-text);
-  }
-
-  .banner.err {
-    background: var(--err-bg);
-    color: var(--err-text);
-    border-color: var(--err-text);
-  }
-
-  .banner.info {
-    background: var(--surface-well);
-    color: var(--ink);
-    border-color: var(--border);
-  }
-
-  .prompter {
-    background: var(--surface);
-    border: 1.5px solid var(--ink);
-    border-left: 5px solid var(--accent);
-    border-radius: 6px;
-    padding: clamp(14px, 2.2vw, 18px);
-  }
-
-  .prompter-kicker {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    margin-bottom: 6px;
-  }
-
-  .prompter-current {
-    font-family: var(--font-display);
-    font-size: clamp(20px, 2.6vw, 25px);
-    font-weight: 700;
-    line-height: 1.28;
-    min-height: 58px;
-    word-break: break-word;
-  }
-
-  .prompter-spoken {
-    color: var(--accent);
-  }
-
-  .prompter-rest {
-    color: var(--ink);
-  }
-
-  .prompter-idle {
-    font-family: var(--font-sans);
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--muted);
-  }
-
-  .prompter-next {
-    margin-top: 10px;
-    padding-top: 8px;
-    border-top: 1px solid var(--rule);
-    font-size: 13px;
-    color: var(--muted);
-    word-break: break-word;
-  }
-
-  .quick-deck {
-    background: var(--accent-wash);
-    border: 1.5px solid var(--accent);
-    border-radius: 6px;
-    padding: 12px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .quick-target-title {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--accent-hover);
-  }
-
-  [data-theme="dark"] .quick-target-title {
-    color: var(--accent);
-  }
-
-  .quick-target-body {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--ink);
-    word-break: break-word;
-  }
-
-  .quick-btns {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .quick-btns > button {
-    flex: 1 1 140px;
-  }
-
-  .shortcut-hint {
-    margin: 0;
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  .ledger-sheet {
-    background: var(--surface);
-    border: 1.5px solid var(--ink);
-    border-radius: 6px;
-    overflow: hidden;
-  }
-
-  .ledger-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 16px;
-    background: var(--surface-well);
-    border-bottom: 1.5px solid var(--ink);
-  }
-
-  .ledger-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 19px;
-    font-weight: 700;
-  }
-
-  .ledger-tools {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    flex: 1 1 280px;
-    justify-content: flex-end;
-  }
-
-  .search-input {
-    flex: 1 1 180px;
-    max-width: 280px;
-  }
-
-  .lines-list {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .cue-row {
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--rule);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .cue-row:last-child {
-    border-bottom: none;
-  }
-
-  .cue-row.selected {
-    background: var(--accent-wash);
-    box-shadow: inset 4px 0 0 var(--accent);
-  }
-
-  .cue-row.playing {
-    box-shadow: inset 4px 0 0 var(--ink);
-  }
-
-  .cue-row.selected.playing {
-    box-shadow: inset 6px 0 0 var(--accent);
-  }
-
-  .cue-top {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-  }
-
-  .cue-content {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    flex: 1 1 260px;
-    min-width: 0;
-  }
-
-  .cue-num {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--muted);
-    flex-shrink: 0;
-  }
-
-  .cue-text {
-    font-size: 15px;
-    font-weight: 600;
-    word-break: break-word;
-    flex: 1 1 auto;
-  }
-
-  .cue-text-input {
-    width: 100%;
-    flex: 1 1 auto;
-  }
-
-  .cue-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .timing-pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .time-box {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    padding: 8px;
-    border-radius: 4px;
-    background: var(--surface-well);
-    border: 1px solid var(--rule);
-  }
-
-  .time-box label {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--muted);
-    min-width: 48px;
-  }
-
-  .num-input {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    width: 82px;
-    text-align: center;
-    padding: 6px;
-  }
-
-  .empty-state {
-    padding: 36px 20px;
-    text-align: center;
-    color: var(--muted);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-  }
-
-  dialog {
-    width: min(640px, calc(100vw - 24px));
-    border: 2px solid var(--ink);
-    border-radius: 6px;
-    background: var(--surface);
-    color: var(--ink);
-    padding: 18px;
-    margin: auto;
-  }
-
-  dialog::backdrop {
-    background: rgba(20, 18, 16, 0.62);
-  }
-
-  .dialog-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-
-  .dialog-head h2 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 20px;
-  }
-
-  .import-area {
-    width: 100%;
-    min-height: 220px;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    resize: vertical;
-  }
-
-  .dialog-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-top: 12px;
-  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: clamp(12px, 2.5vw, 24px); background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: clamp(14px, 1.4vw, 15px); line-height: 1.5; }
+  button, select, label[for], .file-btn, .wave-box { cursor: pointer; }
+  button:disabled, select:disabled, input:disabled { cursor: not-allowed; opacity: 0.55; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .skip-link { position: absolute; left: -9999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 10px 14px; border-radius: 4px; font-weight: 700; z-index: 100; }
+  .skip-link:focus { left: 12px; }
+  .page { max-width: 1260px; margin: 0 auto; }
+  .masthead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 20px; padding-bottom: 14px; margin-bottom: clamp(14px, 2.5vw, 22px); border-bottom: 2px solid var(--ink); }
+  .brand-kicker { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--accent); margin-bottom: 2px; }
+  h1 { margin: 0; font-family: var(--font-display); font-size: clamp(24px, 3.6vw, 34px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; }
+  .project-meta { margin-top: 4px; font-size: 13px; color: var(--muted); word-break: break-word; }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .studio-grid { display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: clamp(16px, 2.5vw, 26px); align-items: start; }
+  .deck-column { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .sheet { background: var(--surface); border: 1.5px solid var(--ink); border-radius: 6px; padding: clamp(14px, 2.2vw, 18px); }
+  .timecode-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+  .timecode-now { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: clamp(24px, 3.2vw, 32px); font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+  .timecode-total { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .zoom-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .zoom-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .zoom-pills { display: flex; gap: 6px; }
+  .zoom-btn { min-height: 44px; min-width: 44px; padding: 6px 10px; font-family: var(--font-mono); font-size: 12px; }
+  .zoom-btn.active { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .wave-box { position: relative; width: 100%; height: clamp(118px, 16vw, 148px); background: var(--surface-well); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; touch-action: none; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .transport-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .transport-row.secondary { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--rule); }
+  button, select, input[type="number"], input[type="text"], input[type="search"], textarea { font-family: var(--font-sans); font-size: 14px; border-radius: 4px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); min-height: 44px; padding: 8px 12px; }
+  button { font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background-color 0.12s ease, border-color 0.12s ease; }
+  button:hover:not(:disabled) { background: var(--surface-well); }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+  button.ink-btn { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+  button.ink-btn:hover:not(:disabled) { opacity: 0.9; }
+  button.danger:hover:not(:disabled) { background: var(--err-bg); color: var(--err-text); border-color: var(--err-text); }
+  .file-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 4px; border: 1px solid var(--border); background: var(--surface-well); color: var(--ink); font-weight: 600; font-size: 14px; }
+  .file-btn:hover { border-color: var(--ink); }
+  .file-btn input[type="file"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+  .banner { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 4px; border: 1px solid var(--border); font-size: 13px; font-weight: 600; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .banner.show { display: flex; }
+  .banner.ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-text); }
+  .banner.err { background: var(--err-bg); color: var(--err-text); border-color: var(--err-text); }
+  .banner.info { background: var(--surface-well); color: var(--ink); border-color: var(--border); }
+  .prompter { background: var(--surface); border: 1.5px solid var(--ink); border-left: 5px solid var(--accent); border-radius: 6px; padding: clamp(14px, 2.2vw, 18px); }
+  .prompter-kicker { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  .prompter-current { font-family: var(--font-display); font-size: clamp(20px, 2.6vw, 25px); font-weight: 700; line-height: 1.28; min-height: 58px; word-break: break-word; }
+  .prompter-spoken { color: var(--accent); }
+  .prompter-rest { color: var(--ink); }
+  .prompter-idle { font-family: var(--font-sans); font-size: 14px; font-weight: 500; color: var(--muted); }
+  .prompter-next { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); word-break: break-word; }
+  .quick-deck { background: var(--accent-wash); border: 1.5px solid var(--accent); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .quick-target-title { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--accent-hover); }
+  [data-theme="dark"] .quick-target-title { color: var(--accent); }
+  .quick-target-body { font-size: 14px; font-weight: 600; color: var(--ink); word-break: break-word; }
+  .quick-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .quick-btns > button { flex: 1 1 140px; }
+  .shortcut-hint { margin: 0; font-size: 12px; color: var(--muted); }
+  .ledger-sheet { background: var(--surface); border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; }
+  .ledger-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px; background: var(--surface-well); border-bottom: 1.5px solid var(--ink); }
+  .ledger-title { margin: 0; font-family: var(--font-display); font-size: 19px; font-weight: 700; }
+  .ledger-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1 1 280px; justify-content: flex-end; }
+  .search-input { flex: 1 1 180px; max-width: 280px; }
+  .lines-list { display: flex; flex-direction: column; }
+  .cue-row { padding: 14px 16px; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 10px; }
+  .cue-row:last-child { border-bottom: none; }
+  .cue-row.selected { background: var(--accent-wash); box-shadow: inset 4px 0 0 var(--accent); }
+  .cue-row.playing { box-shadow: inset 4px 0 0 var(--ink); }
+  .cue-row.selected.playing { box-shadow: inset 6px 0 0 var(--accent); }
+  .cue-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .cue-content { display: flex; align-items: baseline; gap: 10px; flex: 1 1 260px; min-width: 0; }
+  .cue-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 700; color: var(--muted); flex-shrink: 0; }
+  .cue-text { font-size: 15px; font-weight: 600; word-break: break-word; flex: 1 1 auto; }
+  .cue-text-input { width: 100%; flex: 1 1 auto; }
+  .cue-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .timing-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .time-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; border-radius: 4px; background: var(--surface-well); border: 1px solid var(--rule); }
+  .time-box label { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--muted); min-width: 48px; }
+  .num-input { font-family: var(--font-mono); font-variant-numeric: tabular-nums; width: 82px; text-align: center; padding: 6px; }
+  .empty-state { padding: 36px 20px; text-align: center; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  dialog { width: min(640px, calc(100vw - 24px)); border: 2px solid var(--ink); border-radius: 6px; background: var(--surface); color: var(--ink); padding: 18px; margin: auto; }
+  dialog::backdrop { background: rgba(20, 18, 16, 0.62); }
+  .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .dialog-head h2 { margin: 0; font-family: var(--font-display); font-size: 20px; }
+  .import-area { width: 100%; min-height: 220px; font-family: var(--font-mono); font-size: 13px; resize: vertical; }
+  .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 
   @media (max-width: 959px) {
-    .studio-grid {
-      grid-template-columns: 1fr;
-    }
-    .deck-column {
-      position: static;
-    }
+    .studio-grid { grid-template-columns: 1fr; }
+    .deck-column { position: static; }
   }
-
   @media (max-width: 639px) {
-    .timing-pair {
-      grid-template-columns: 1fr;
-    }
-    .search-input {
-      max-width: none;
-      width: 100%;
-    }
-    .ledger-tools {
-      width: 100%;
-      justify-content: stretch;
-    }
-    .ledger-tools > button {
-      width: 100%;
-    }
-    .top-actions {
-      width: 100%;
-    }
-    .top-actions > button {
-      flex: 1 1 auto;
-    }
-    .transport-row > button,
-    .transport-row > select,
-    .transport-row > .file-btn {
-      flex: 1 1 auto;
-    }
-    .num-input {
-      flex: 1 1 72px;
-      min-width: 68px;
-    }
+    .timing-pair { grid-template-columns: 1fr; }
+    .search-input { max-width: none; width: 100%; }
+    .ledger-tools { width: 100%; justify-content: stretch; }
+    .ledger-tools > button { width: 100%; }
+    .top-actions { width: 100%; }
+    .top-actions > button { flex: 1 1 auto; }
+    .transport-row > button, .transport-row > select, .transport-row > .file-btn { flex: 1 1 auto; }
+    .num-input { flex: 1 1 72px; min-width: 68px; }
   }
-
   @media (prefers-reduced-motion: reduce) {
-    * {
-      transition: none !important;
-    }
-    button:active:not(:disabled) {
-      transform: none;
-    }
+    * { transition: none !important; }
+    button:active:not(:disabled) { transform: none; }
   }
 </style>
 </head>
@@ -751,6 +173,7 @@
       <div class="project-meta" id="projectMeta">Memuat proyek dan berkas audio...</div>
     </div>
     <div class="top-actions">
+      <button type="button" id="btnAutoDistribute" style="background: var(--accent-wash); border-color: var(--accent); color: var(--accent);">Bagi Waktu Otomatis</button>
       <button type="button" id="btnImport">Impor Naskah</button>
       <button type="button" id="btnCopyJson">Salin JSON</button>
       <button type="button" id="btnCopyTs">Salin TS</button>
@@ -776,16 +199,7 @@
           </div>
         </div>
 
-        <div
-          class="wave-box"
-          id="waveBox"
-          role="slider"
-          tabindex="0"
-          aria-label="Posisi putar audio"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow="0"
-        >
+        <div class="wave-box" id="waveBox" role="slider" tabindex="0" aria-label="Posisi putar audio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <canvas id="waveCanvas"></canvas>
         </div>
 
@@ -797,15 +211,21 @@
           <button type="button" id="btnFwd5">+0.5d</button>
         </div>
 
-        <div class="transport-row secondary">
-          <label for="speedSel" class="sr-only">Kecepatan putar</label>
-          <select id="speedSel" aria-label="Kecepatan putar">
+        <div class="transport-row secondary" style="align-items: center;">
+          <select id="speedSel" aria-label="Kecepatan putar" style="width: 80px; padding: 0 8px;">
             <option value="0.5">0.5x</option>
             <option value="0.75">0.75x</option>
             <option value="1" selected>1.0x</option>
             <option value="1.25">1.25x</option>
           </select>
-          <label class="file-btn">
+          
+          <!-- Fitur Akurasi: Kompensasi Reaksi -->
+          <div style="display: flex; align-items: center; gap: 4px; background: var(--surface-well); padding: 4px 8px; border-radius: 4px; border: 1px solid var(--border);">
+            <span style="font-size: 11px; font-weight: 700; color: var(--muted);">Reaksi (ms)</span>
+            <input type="number" id="reactionOffset" value="150" step="10" min="0" max="500" style="min-height: unset; height: 28px; width: 60px; padding: 0 4px; text-align: center; font-family: var(--font-mono); font-size: 13px; border: none; background: transparent;" title="Semakin besar angkanya, waktu penandaan akan otomatis dimundurkan. Berguna untuk kompensasi kelambatan jari.">
+          </div>
+
+          <label class="file-btn" style="flex: 1;">
             <span>Pilih Audio</span>
             <input type="file" id="audioFileInput" accept="audio/*" />
           </label>
@@ -818,7 +238,7 @@
         </div>
       </div>
 
-      <div class="prompter" aria-live="polite">
+      <div class="prompter" aria-live="off">
         <div class="prompter-kicker" id="prompterKicker">TELEPROMPTER AKTIF</div>
         <div class="prompter-current" id="prompterCurrent">
           <span class="prompter-idle">Putar audio untuk melihat baris naskah yang sedang diucapkan.</span>
@@ -833,7 +253,7 @@
           <button type="button" id="btnQuickIn">Set Masuk ([)</button>
           <button type="button" class="primary" id="btnQuickOutNext">Set Keluar &amp; Lanjut (])</button>
         </div>
-        <p class="shortcut-hint">Pintasan: Spasi putar atau jeda, Panah kiri atau kanan geser 0.1 detik, [ set masuk, ] set keluar dan lanjut.</p>
+        <p class="shortcut-hint">Pintasan: Spasi putar/jeda, Panah geser 0.1d, [ set masuk, ] set keluar &amp; lanjut.</p>
       </div>
     </section>
 
@@ -846,7 +266,6 @@
           <button type="button" class="primary" id="btnAddLine">Tambah Baris</button>
         </div>
       </div>
-
       <div class="lines-list" id="linesContainer"></div>
     </section>
   </main>
@@ -860,11 +279,7 @@
   <label for="importTextarea" style="display:block; margin-bottom:8px; color:var(--muted); font-size:13px;">
     Tempel teks naskah (satu baris per segmen), JSON timing, atau larik CAPTIONS TypeScript:
   </label>
-  <textarea
-    id="importTextarea"
-    class="import-area"
-    placeholder="Baris pertama naskah&#10;Baris kedua naskah"
-  ></textarea>
+  <textarea id="importTextarea" class="import-area" placeholder="Baris pertama naskah&#10;Baris kedua naskah"></textarea>
   <div class="dialog-actions">
     <button type="button" id="btnCancelImport">Batal</button>
     <button type="button" class="primary" id="btnApplyImport">Terapkan Naskah</button>
@@ -897,6 +312,7 @@ const quickTargetLabel = document.getElementById('quickTargetLabel');
 const quickTargetText = document.getElementById('quickTargetText');
 const importDialog = document.getElementById('importDialog');
 const importTextarea = document.getElementById('importTextarea');
+const reactionOffsetInput = document.getElementById('reactionOffset');
 
 let data = { project: 'tutorial-animasi-remotion', audioName: 'narasi.mp3', durationSec: 0, lines: [] };
 let peaks = [];
@@ -913,11 +329,7 @@ let lastDpr = 0;
 let statusTimer = null;
 
 function escHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function fmtClock(sec) {
@@ -938,9 +350,7 @@ function setBanner(kind, message, options = {}) {
   btnRetry.style.display = options.retry ? 'inline-flex' : 'none';
   if (options.autoHideMs) {
     statusTimer = setTimeout(() => {
-      if (statusText.textContent === message) {
-        statusBanner.className = 'banner';
-      }
+      if (statusText.textContent === message) statusBanner.className = 'banner';
     }, options.autoHideMs);
   }
 }
@@ -960,7 +370,6 @@ function applyTheme(theme) {
 }
 
 applyTheme(localStorage.getItem('marker-theme') === 'dark' ? 'dark' : 'light');
-
 btnTheme.addEventListener('click', () => {
   const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
   applyTheme(next);
@@ -1005,12 +414,8 @@ function updateQuickBar() {
 }
 
 function reindexLines() {
-  data.lines.forEach((ln, i) => {
-    ln.id = i + 1;
-  });
-  if (selectedLineIndex >= data.lines.length) {
-    selectedLineIndex = Math.max(0, data.lines.length - 1);
-  }
+  data.lines.forEach((ln, i) => { ln.id = i + 1; });
+  if (selectedLineIndex >= data.lines.length) selectedLineIndex = Math.max(0, data.lines.length - 1);
 }
 
 async function decodeAudioBuffer(arrayBuffer) {
@@ -1044,9 +449,7 @@ async function loadAllData() {
       fetch(`/api/audio-info?v=${Date.now()}`, { cache: 'no-store' }),
     ]);
 
-    if (!timingRes.ok) {
-      throw new Error(`Gagal memuat data timing (${timingRes.status})`);
-    }
+    if (!timingRes.ok) throw new Error(`Gagal memuat data timing (${timingRes.status})`);
     const json = await timingRes.json();
     const audioInfo = infoRes.ok ? await infoRes.json() : { exists: false };
 
@@ -1071,9 +474,7 @@ async function loadAllData() {
     if (audioInfo.exists) {
       const audioUrl = `/audio?v=${Date.now()}`;
       const audioRes = await fetch(audioUrl, { cache: 'no-store' });
-      if (!audioRes.ok) {
-        throw new Error(`Berkas audio gagal dimuat (${audioRes.status})`);
-      }
+      if (!audioRes.ok) throw new Error(`Berkas audio gagal dimuat (${audioRes.status})`);
       const blob = await audioRes.blob();
       audio.src = URL.createObjectURL(blob);
       const arr = await blob.arrayBuffer();
@@ -1142,7 +543,6 @@ function drawWave() {
   const wavePlayed = getCssVar('--wave-played');
   const accentCol = getCssVar('--accent');
 
-  // Script regions inside visible window
   data.lines.forEach((ln, idx) => {
     if (ln.endSec < viewStart || ln.startSec > viewEnd) return;
     const x1 = ((Math.max(viewStart, ln.startSec) - viewStart) / span) * w;
@@ -1156,7 +556,6 @@ function drawWave() {
     }
   });
 
-  // Top ruler ticks
   ctx.fillStyle = ruleCol;
   ctx.fillRect(0, rulerH - 1, w, 1);
   const tickStep = span > 120 ? 20 : span > 60 ? 10 : span > 25 ? 5 : 2;
@@ -1166,12 +565,9 @@ function drawWave() {
   for (let t = firstTick; t <= viewEnd; t += tickStep) {
     const tx = ((t - viewStart) / span) * w;
     ctx.fillRect(tx, 0, 1, 6);
-    if (tx < w - 26) {
-      ctx.fillText(`${t}s`, tx + 3, 13);
-    }
+    if (tx < w - 26) ctx.fillText(`${t}s`, tx + 3, 13);
   }
 
-  // Waveform bars
   if (peaks.length) {
     const now = audio.currentTime || 0;
     const startIdx = Math.max(0, Math.floor((viewStart / dur) * peaks.length));
@@ -1193,7 +589,6 @@ function drawWave() {
     ctx.fillText('Gelombang suara akan tampil setelah berkas audio dimuat.', 12, h / 2 + 8);
   }
 
-  // Playhead needle
   const now = audio.currentTime || 0;
   if (now >= viewStart && now <= viewEnd) {
     const px = ((now - viewStart) / span) * w;
@@ -1205,9 +600,7 @@ function drawWave() {
 function renderLines() {
   linesContainer.innerHTML = '';
   const q = searchQuery.trim().toLowerCase();
-  const visible = data.lines
-    .map((ln, idx) => ({ ln, idx }))
-    .filter(({ ln }) => !q || ln.text.toLowerCase().includes(q));
+  const visible = data.lines.map((ln, idx) => ({ ln, idx })).filter(({ ln }) => !q || ln.text.toLowerCase().includes(q));
 
   if (!data.lines.length) {
     const empty = document.createElement('div');
@@ -1349,22 +742,11 @@ function renderLines() {
       drawWave();
     };
 
-    row.querySelector('[data-act="s-"]').onclick = () => {
-      ln.startSec = Math.max(0, +(ln.startSec - 0.05).toFixed(2));
-      syncTimingUI();
-    };
-    row.querySelector('[data-act="s+"]').onclick = () => {
-      ln.startSec = +(ln.startSec + 0.05).toFixed(2);
-      syncTimingUI();
-    };
-    row.querySelector('[data-act="e-"]').onclick = () => {
-      ln.endSec = Math.max(0, +(ln.endSec - 0.05).toFixed(2));
-      syncTimingUI();
-    };
-    row.querySelector('[data-act="e+"]').onclick = () => {
-      ln.endSec = +(ln.endSec + 0.05).toFixed(2);
-      syncTimingUI();
-    };
+    row.querySelector('[data-act="s-"]').onclick = () => { ln.startSec = Math.max(0, +(ln.startSec - 0.05).toFixed(2)); syncTimingUI(); };
+    row.querySelector('[data-act="s+"]').onclick = () => { ln.startSec = +(ln.startSec + 0.05).toFixed(2); syncTimingUI(); };
+    row.querySelector('[data-act="e-"]').onclick = () => { ln.endSec = Math.max(0, +(ln.endSec - 0.05).toFixed(2)); syncTimingUI(); };
+    row.querySelector('[data-act="e+"]').onclick = () => { ln.endSec = +(ln.endSec + 0.05).toFixed(2); syncTimingUI(); };
+    
     row.querySelector('[data-act="set-start"]').onclick = () => {
       selectedLineIndex = idx;
       ln.startSec = +audio.currentTime.toFixed(2);
@@ -1372,6 +754,7 @@ function renderLines() {
       syncTimingUI();
       renderLines();
     };
+    
     row.querySelector('[data-act="set-end"]').onclick = () => {
       selectedLineIndex = idx;
       ln.endSec = +audio.currentTime.toFixed(2);
@@ -1379,14 +762,8 @@ function renderLines() {
       renderLines();
     };
 
-    startInp.onchange = () => {
-      ln.startSec = Math.max(0, parseFloat(startInp.value) || 0);
-      syncTimingUI();
-    };
-    endInp.onchange = () => {
-      ln.endSec = Math.max(0, parseFloat(endInp.value) || 0);
-      syncTimingUI();
-    };
+    startInp.onchange = () => { ln.startSec = Math.max(0, parseFloat(startInp.value) || 0); syncTimingUI(); };
+    endInp.onchange = () => { ln.endSec = Math.max(0, parseFloat(endInp.value) || 0); syncTimingUI(); };
 
     linesContainer.appendChild(row);
   });
@@ -1396,6 +773,7 @@ function renderLines() {
 
 searchInput.addEventListener('input', () => {
   searchQuery = searchInput.value;
+  editingLineIndex = -1;
   renderLines();
 });
 
@@ -1403,12 +781,7 @@ function addNewLine() {
   const lastEnd = data.lines.length ? Number(data.lines[data.lines.length - 1].endSec) || 0 : +audio.currentTime.toFixed(2);
   const startSec = +lastEnd.toFixed(2);
   const endSec = +(startSec + 2.0).toFixed(2);
-  data.lines.push({
-    id: data.lines.length + 1,
-    text: 'Baris naskah baru',
-    startSec,
-    endSec,
-  });
+  data.lines.push({ id: data.lines.length + 1, text: 'Baris naskah baru', startSec, endSec });
   searchQuery = '';
   searchInput.value = '';
   selectedLineIndex = data.lines.length - 1;
@@ -1416,39 +789,71 @@ function addNewLine() {
   renderLines();
   drawWave();
   const inp = document.getElementById(`edit-text-${selectedLineIndex}`);
-  if (inp) {
-    inp.focus();
-    inp.select();
-  }
+  if (inp) { inp.focus(); inp.select(); }
 }
 
 document.getElementById('btnAddLine').onclick = addNewLine;
 
+// PERBAIKAN 1: Menggunakan Kompensasi Reaksi & Tanpa Kedip
 function setQuickIn() {
   if (!data.lines.length || selectedLineIndex < 0) return;
   const ln = data.lines[selectedLineIndex];
-  ln.startSec = +audio.currentTime.toFixed(2);
+  
+  // Ambil nilai kompensasi reaksi dari input (default 0.15s)
+  const offsetMs = Number(reactionOffsetInput.value) || 0;
+  const offsetSec = offsetMs / 1000;
+  
+  // Mundurkan waktu sesuai offset untuk mengakomodasi kelambatan jari manusia
+  ln.startSec = Math.max(0, +(audio.currentTime - offsetSec).toFixed(2));
+  
   if (ln.endSec < ln.startSec) ln.endSec = +(ln.startSec + 1.5).toFixed(2);
-  renderLines();
+  
+  // Update UI tanpa renderLines() agar tidak berkedip
+  const row = document.getElementById(`cue-row-${selectedLineIndex}`);
+  if (row) {
+    const startInp = row.querySelector('[data-field="startSec"]');
+    const endInp = row.querySelector('[data-field="endSec"]');
+    if (startInp) startInp.value = Number(ln.startSec).toFixed(2);
+    if (endInp) endInp.value = Number(ln.endSec).toFixed(2);
+  }
+  updateQuickBar();
   drawWave();
 }
 
+// PERBAIKAN 2: Pindah baris mulus & Tanpa Kedip
 function setQuickOutAndNext() {
   if (!data.lines.length || selectedLineIndex < 0) return;
   const ln = data.lines[selectedLineIndex];
-  ln.endSec = +audio.currentTime.toFixed(2);
+  
+  const offsetMs = Number(reactionOffsetInput.value) || 0;
+  const offsetSec = offsetMs / 1000;
+  
+  ln.endSec = Math.max(ln.startSec + 0.1, +(audio.currentTime - offsetSec).toFixed(2));
+  
   if (selectedLineIndex < data.lines.length - 1) {
     selectedLineIndex += 1;
+    renderLines(); 
+    // Scroll ke baris baru setelah DOM selesai dirender
+    setTimeout(() => {
+      const nextRow = document.getElementById(`cue-row-${selectedLineIndex}`);
+      if (nextRow) nextRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, 50);
+  } else {
+    // Jika baris terakhir, cukup update UI
     const row = document.getElementById(`cue-row-${selectedLineIndex}`);
-    if (row) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (row) {
+      const endInp = row.querySelector('[data-field="endSec"]');
+      if (endInp) endInp.value = Number(ln.endSec).toFixed(2);
+    }
   }
-  renderLines();
+  updateQuickBar();
   drawWave();
 }
 
 document.getElementById('btnQuickIn').onclick = setQuickIn;
 document.getElementById('btnQuickOutNext').onclick = setQuickOutAndNext;
 
+// PERBAIKAN 3: Teleprompter Selalu Tampil Saat Dijeda / Dipilih
 function updateUI() {
   const t = audio.currentTime || 0;
   const dur = getDur();
@@ -1470,20 +875,36 @@ function updateUI() {
     if (row) row.classList.toggle('playing', isAct);
   });
 
-  if (activeIdx >= 0) {
-    const ln = data.lines[activeIdx];
-    const span = Math.max(0.01, ln.endSec - ln.startSec);
-    const prog = Math.max(0, Math.min(1, (t - ln.startSec) / span));
-    const chars = Math.floor(prog * ln.text.length);
-    prompterKicker.textContent = `BARIS #${String(activeIdx + 1).padStart(2, '0')} (${ln.startSec.toFixed(2)}d - ${ln.endSec.toFixed(2)}d)`;
+  // Logika Teleprompter
+  let displayIdx = activeIdx;
+  // Jika tidak ada yang aktif, tapi ada baris yang dipilih, tampilkan baris tersebut
+  if (displayIdx === -1 && selectedLineIndex >= 0 && data.lines[selectedLineIndex]) {
+    displayIdx = selectedLineIndex;
+  }
+
+  if (displayIdx >= 0) {
+    const ln = data.lines[displayIdx];
+    let chars = 0;
+    
+    if (activeIdx === displayIdx) {
+      // Kalkulasi progres kata jika sedang aktif bermain
+      const span = Math.max(0.01, ln.endSec - ln.startSec);
+      const prog = Math.max(0, Math.min(1, (t - ln.startSec) / span));
+      chars = Math.floor(prog * ln.text.length);
+      prompterKicker.textContent = `BARIS #${String(displayIdx + 1).padStart(2, '0')} (SEDANG DIPUTAR)`;
+    } else {
+      // Jika dijeda atau belum mulai, tampilkan semua teks
+      chars = ln.text.length;
+      prompterKicker.textContent = `BARIS #${String(displayIdx + 1).padStart(2, '0')} (TARGET PENANDAAN)`;
+    }
+
     prompterCurrent.innerHTML = `<span class="prompter-spoken">${escHtml(ln.text.slice(0, chars))}</span><span class="prompter-rest">${escHtml(ln.text.slice(chars))}</span>`;
-    const nextLn = data.lines[activeIdx + 1];
+    const nextLn = data.lines[displayIdx + 1];
     prompterNext.textContent = nextLn ? `Berikutnya: ${nextLn.text}` : 'Berikutnya: akhir naskah';
   } else {
     prompterKicker.textContent = 'TELEPROMPTER AKTIF';
-    prompterCurrent.innerHTML = `<span class="prompter-idle">Jeda antar baris pada ${t.toFixed(2)} detik.</span>`;
-    const upcoming = data.lines.find((ln) => ln.startSec > t);
-    prompterNext.textContent = upcoming ? `Berikutnya (#${upcoming.id}): ${upcoming.text}` : 'Berikutnya: selesai';
+    prompterCurrent.innerHTML = `<span class="prompter-idle">Putar audio atau pilih baris naskah.</span>`;
+    prompterNext.textContent = 'Berikutnya: -';
   }
 
   btnPlay.textContent = audio.paused ? 'Putar' : 'Jeda';
@@ -1500,31 +921,17 @@ function seekWave(clientX) {
   drawWave();
 }
 
-waveBox.addEventListener('pointerdown', (e) => {
-  draggingWave = true;
-  waveBox.setPointerCapture(e.pointerId);
-  seekWave(e.clientX);
-});
-waveBox.addEventListener('pointermove', (e) => {
-  if (draggingWave) seekWave(e.clientX);
-});
+waveBox.addEventListener('pointerdown', (e) => { draggingWave = true; waveBox.setPointerCapture(e.pointerId); seekWave(e.clientX); });
+waveBox.addEventListener('pointermove', (e) => { if (draggingWave) seekWave(e.clientX); });
 waveBox.addEventListener('pointerup', () => { draggingWave = false; });
 waveBox.addEventListener('pointercancel', () => { draggingWave = false; });
 
 waveBox.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowLeft') {
-    e.preventDefault();
-    audio.currentTime = Math.max(0, audio.currentTime - 0.1);
-  } else if (e.key === 'ArrowRight') {
-    e.preventDefault();
-    audio.currentTime = Math.min(getDur(), audio.currentTime + 0.1);
-  }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); audio.currentTime = Math.max(0, audio.currentTime - 0.1); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); audio.currentTime = Math.min(getDur(), audio.currentTime + 0.1); }
 });
 
-btnPlay.onclick = () => {
-  stopAtSec = null;
-  audio.paused ? audio.play().catch(() => {}) : audio.pause();
-};
+btnPlay.onclick = () => { stopAtSec = null; audio.paused ? audio.play().catch(() => {}) : audio.pause(); };
 document.getElementById('btnBack5').onclick = () => { audio.currentTime = Math.max(0, audio.currentTime - 0.5); };
 document.getElementById('btnBack1').onclick = () => { audio.currentTime = Math.max(0, audio.currentTime - 0.1); };
 document.getElementById('btnFwd1').onclick = () => { audio.currentTime = Math.min(getDur(), audio.currentTime + 0.1); };
@@ -1544,16 +951,11 @@ document.getElementById('audioFileInput').addEventListener('change', async (e) =
 
     const upRes = await fetch('/api/audio', {
       method: 'POST',
-      headers: {
-        'Content-Type': file.type || 'audio/mpeg',
-        'X-File-Name': encodeURIComponent(file.name),
-      },
+      headers: { 'Content-Type': file.type || 'audio/mpeg', 'X-File-Name': encodeURIComponent(file.name) },
       body: arr,
     });
     const upJson = await upRes.json();
-    if (!upRes.ok || !upJson.ok) {
-      throw new Error(upJson.error || 'Audio dimuat lokal, namun gagal disimpan ke server.');
-    }
+    if (!upRes.ok || !upJson.ok) throw new Error(upJson.error || 'Audio dimuat lokal, namun gagal disimpan ke server.');
     updateHeaderMeta();
     setBanner('ok', `Audio ${file.name} siap dipakai dan tersimpan di server.`, { autoHideMs: 3500 });
   } catch (err) {
@@ -1580,22 +982,16 @@ document.getElementById('btnCopyJson').onclick = async () => {
   try {
     await navigator.clipboard.writeText(JSON.stringify(data, null, 2));
     setBanner('ok', 'JSON timing naskah disalin ke papan klip.', { autoHideMs: 3000 });
-  } catch {
-    setBanner('err', 'Gagal menyalin ke papan klip. Izin clipboard diblokir browser.');
-  }
+  } catch { setBanner('err', 'Gagal menyalin ke papan klip. Izin clipboard diblokir browser.'); }
 };
 
 document.getElementById('btnCopyTs').onclick = async () => {
-  const tsLines = data.lines
-    .map((ln) => `  { startSec: ${Number(ln.startSec).toFixed(2)}, endSec: ${Number(ln.endSec).toFixed(2)}, text: ${JSON.stringify(ln.text)} },`)
-    .join('\n');
+  const tsLines = data.lines.map((ln) => `  { startSec: ${Number(ln.startSec).toFixed(2)}, endSec: ${Number(ln.endSec).toFixed(2)}, text: ${JSON.stringify(ln.text)} },`).join('\n');
   const out = `export const CAPTIONS = [\n${tsLines}\n];\n`;
   try {
     await navigator.clipboard.writeText(out);
     setBanner('ok', 'Format larik CAPTIONS TypeScript disalin ke papan klip.', { autoHideMs: 3000 });
-  } catch {
-    setBanner('err', 'Gagal menyalin ke papan klip. Izin clipboard diblokir browser.');
-  }
+  } catch { setBanner('err', 'Gagal menyalin ke papan klip. Izin clipboard diblokir browser.'); }
 };
 
 function openImportDialog() {
@@ -1611,39 +1007,17 @@ document.getElementById('btnCancelImport').onclick = () => importDialog.close();
 function parseImportedScript(raw) {
   const trimmed = raw.trim();
   if (!trimmed) return [];
-
   if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
     const parsed = JSON.parse(trimmed);
     const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.lines) ? parsed.lines : []);
-    return arr.map((item, i) => ({
-      id: i + 1,
-      text: String(item.text ?? item ?? ''),
-      startSec: Number(item.startSec) || 0,
-      endSec: Number(item.endSec) || 0,
-    }));
+    return arr.map((item, i) => ({ id: i + 1, text: String(item.text ?? item ?? ''), startSec: Number(item.startSec) || 0, endSec: Number(item.endSec) || 0 }));
   }
-
   const tsCueRegex = /startSec\s*:\s*([\d.]+)\s*,\s*endSec\s*:\s*([\d.]+)\s*,\s*text\s*:\s*(["'`])((?:\\.|(?!\3).)*)\3/g;
   const tsMatches = [...trimmed.matchAll(tsCueRegex)];
   if (tsMatches.length) {
-    return tsMatches.map((m, i) => ({
-      id: i + 1,
-      text: m[4].replace(/\\"/g, '"').replace(/\\'/g, "'"),
-      startSec: parseFloat(m[1]) || 0,
-      endSec: parseFloat(m[2]) || 0,
-    }));
+    return tsMatches.map((m, i) => ({ id: i + 1, text: m[4].replace(/\\"/g, '"').replace(/\\'/g, "'"), startSec: parseFloat(m[1]) || 0, endSec: parseFloat(m[2]) || 0 }));
   }
-
-  return trimmed
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line, i) => ({
-      id: i + 1,
-      text: line,
-      startSec: 0,
-      endSec: 0,
-    }));
+  return trimmed.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line, i) => ({ id: i + 1, text: line, startSec: 0, endSec: 0 }));
 }
 
 document.getElementById('btnApplyImport').onclick = () => {
@@ -1663,6 +1037,36 @@ document.getElementById('btnApplyImport').onclick = () => {
   }
 };
 
+// FITUR OTOMATIS: Bagi waktu berdasarkan panjang teks
+document.getElementById('btnAutoDistribute').onclick = () => {
+  if (!data.lines.length) return alert('Naskah masih kosong.');
+  const dur = getDur();
+  if (dur <= 1) return alert('Audio belum dimuat atau durasi tidak valid.');
+
+  if (!confirm('Ini akan menimpa waktu yang sudah ada dengan pembagian otomatis. Lanjutkan?')) return;
+
+  const totalChars = data.lines.reduce((sum, ln) => sum + ln.text.length, 0);
+  if (totalChars === 0) return alert('Teks naskah kosong.');
+
+  const gapPerLine = 0.2;
+  const totalGap = gapPerLine * (data.lines.length - 1);
+  const availableDuration = Math.max(1, dur - totalGap);
+
+  let currentTime = 0;
+
+  data.lines.forEach((ln) => {
+    const charRatio = ln.text.length / totalChars;
+    const lineDuration = Math.max(0.5, availableDuration * charRatio);
+    ln.startSec = +currentTime.toFixed(2);
+    ln.endSec = +(currentTime + lineDuration).toFixed(2);
+    currentTime += lineDuration + gapPerLine;
+  });
+
+  renderLines();
+  drawWave();
+  setBanner('ok', 'Waktu berhasil dibagi otomatis! Silakan sesuaikan jika ada yang kurang pas.', { autoHideMs: 4000 });
+};
+
 window.addEventListener('keydown', (e) => {
   const tag = e.target?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -1679,7 +1083,6 @@ window.addEventListener('keydown', (e) => {
 });
 
 window.addEventListener('resize', drawWave);
-
 loadAllData();
 requestAnimationFrame(updateUI);
 </script>
