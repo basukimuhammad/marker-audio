@@ -173,8 +173,7 @@
       <div class="project-meta" id="projectMeta">Memuat proyek dan berkas audio...</div>
     </div>
     <div class="top-actions">
-      <!-- TOMBOL AI AGENT -->
-      <button type="button" id="btnAiTranscribe" style="background: #8B5CF6; color: white; border-color: #8B5CF6; font-weight: bold;">✨ Sinkronisasi Lirik (AI)</button>
+      <button type="button" id="btnAiSync" style="background: #8B5CF6; color: white; border-color: #8B5CF6; font-weight: bold;">✨ Sinkronisasi AI (Groq)</button>
       <button type="button" id="btnImport">Impor Teks</button>
       <button type="button" id="btnCopyJson">Salin JSON</button>
       <button type="button" id="btnCopyTs">Salin TS</button>
@@ -606,7 +605,7 @@ function renderLines() {
     const empty = document.createElement('div');
     empty.className = 'empty-state';
     empty.innerHTML = `
-      <div>Belum ada baris naskah. Tambahkan baris baru, impor teks, atau gunakan <b>✨ Sinkronisasi Lirik</b> di pojok kanan atas!</div>
+      <div>Belum ada baris naskah. Tambahkan baris baru, impor teks, atau gunakan <b>✨ Sinkronisasi AI</b> di pojok kanan atas!</div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
         <button type="button" class="primary" id="emptyAddBtn">Tambah Baris Pertama</button>
         <button type="button" id="emptyImportBtn">Impor Teks</button>
@@ -1019,19 +1018,19 @@ document.getElementById('btnApplyImport').onclick = () => {
 };
 
 // ==========================================
-// FITUR AI AGENT (GROQ API)
+// FITUR SINKRONISASI AI (GROQ WHISPER LARGE V3)
 // ==========================================
-document.getElementById('btnAiTranscribe').onclick = async () => {
-  if (!data.lines.length) return alert('Masukkan lirik/naskah terlebih dahulu (bisa copy dari Google).');
+document.getElementById('btnAiSync').onclick = async () => {
+  if (!data.lines.length) return alert('Masukkan lirik/naskah terlebih dahulu.');
   if (getDur() <= 1) return alert('Audio belum dimuat.');
 
-  if (!confirm('AI Agent akan mendengarkan lagu dan mencocokkan lirik secara otomatis. Proses ini butuh waktu 5-15 detik. Lanjutkan?')) return;
+  if (!confirm('AI akan mendengarkan lagu dan menyamakan lirik secara otomatis. Lanjutkan?')) return;
 
-  const btn = document.getElementById('btnAiTranscribe');
+  const btn = document.getElementById('btnAiSync');
   const originalText = btn.textContent;
   btn.disabled = true;
   btn.textContent = '⏳ Menganalisis...';
-  setBanner('info', 'AI Agent sedang bekerja. Mohon tunggu...');
+  setBanner('info', 'AI Groq sedang mendengarkan lagu. Mohon tunggu 5-15 detik...');
   
   try {
     const res = await fetch('/api/auto-sync', {
