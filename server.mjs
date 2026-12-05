@@ -193,7 +193,6 @@ const server = http.createServer((req, res) => {
         const info = getActiveAudioInfo();
         if (!info || !fs.existsSync(info.path)) return sendJson(res, 400, { ok: false, error: 'Audio belum di-upload' });
 
-        // MENGGUNAKAN ENVIRONMENT VARIABLE DARI RENDER
         const apiKey = process.env.GROQ_API_KEY;
         if (!apiKey) return sendJson(res, 500, { ok: false, error: 'API Key Groq belum dipasang di Environment Render' });
 
@@ -228,8 +227,17 @@ const server = http.createServer((req, res) => {
 
         // Fungsi untuk membersihkan teks
         const cleanTxt = (txt) => txt.toLowerCase().replace(/[^a-z0-9]/g, '');
+        
+        // Fungsi Fuzzy Match
+        const fuzzyMatch = (aiWord, targetWord) => {
+          if (!aiWord || !targetWord) return false;
+          if (aiWord === targetWord) return true;
+          if (aiWord.length > 3 && targetWord.length > 3 && aiWord.startsWith(targetWord.substring(0, 4))) return true;
+          if (aiWord.includes(targetWord) && targetWord.length > 3) return true;
+          if (targetWord.includes(aiWord) && aiWord.length > 3) return true;
+          return false;
+        };
 
-        // Pencocokan Longgar (Fuzzy Matching)
         for (let i = 0; i < newLines.length; i++) {
           const line = newLines[i];
           const lineWords = line.text.split(/\s+/).filter(Boolean).map(cleanTxt).filter(Boolean);
@@ -243,13 +251,7 @@ const server = http.createServer((req, res) => {
 
           // Cari kata pertama
           for (let j = wordIndex; j < words.length; j++) {
-            const aiWord = cleanTxt(words[j].word);
-            // Fuzzy match: cocokkan jika sama persis, atau 4 huruf pertamanya sama
-            const isMatch = (aiWord === firstTarget) || 
-                            (aiWord.length > 3 && firstTarget.length > 3 && aiWord.startsWith(firstTarget.substring(0, 4))) ||
-                            (firstTarget.includes(aiWord) && aiWord.length > 3);
-
-            if (isMatch) {
+            if (fuzzyMatch(cleanTxt(words[j].word), firstTarget)) {
               foundStart = words[j].start;
               wordIndex = j; 
               break;
@@ -259,12 +261,7 @@ const server = http.createServer((req, res) => {
           // Cari kata terakhir jika awal ketemu
           if (foundStart !== null) {
             for (let j = wordIndex; j < words.length; j++) {
-              const aiWord = cleanTxt(words[j].word);
-              const isMatch = (aiWord === lastTarget) || 
-                              (aiWord.length > 3 && lastTarget.length > 3 && aiWord.startsWith(lastTarget.substring(0, 4))) ||
-                              (lastTarget.includes(aiWord) && aiWord.length > 3);
-
-              if (isMatch) {
+              if (fuzzyMatch(cleanTxt(words[j].word), lastTarget)) {
                 foundEnd = words[j].end;
                 wordIndex = j + 1;
                 break;
@@ -275,17 +272,30 @@ const server = http.createServer((req, res) => {
           // Terapkan waktu
           if (foundStart !== null) {
             line.startSec = +foundStart.toFixed(2);
-            line.endSec = foundEnd !== null ? +foundEnd.toFixed(2) : +(line.startSec + 2).toFixed(2);
-          } else {
-            // Fallback: Jika benar-benar tidak ketemu, beri waktu berdasarkan baris sebelumnya agar tidak 0.00
-            console.log(`Gagal match: ${line.text}`);
-            if (i > 0) {
-                line.startSec = newLines[i - 1].endSec;
-                line.endSec = line.startSec + 2;
+            
+            if (foundEnd !== null) {
+              line.endSec = +foundEnd.toFixed(2);
             } else {
-                line.startSec = words[0].start || 0;
-                line.endSec = line.startSec + 2;
+              // JIKA AI GAGAL DETEKSI KATA TERAKHIR: Estimasi durasi berdasarkan panjang teks
+              // Asumsi kecepatan nyanyi: ~0.15 detik per karakter
+              const estDur = Math.max(2.0, line.text.length * 0.15);
+              line.endSec = +(line.startSec + estDur).toFixed(2);
             }
+          } else {
+            // JIKA AI BENAR-BENAR GAGAL DETEKSI SELURUH BARIS (Misal: jeda instrumen panjang)
+            console.log(`Gagal match total: ${line.text}`);
+            const prevEnd = i > 0 ? newLines[i - 1].endSec : 0;
+            const estDur = Math.max(2.0, line.text.length * 0.15);
+            line.startSec = prevEnd;
+            line.endSec = +(line.startSec + estDur).toFixed(2);
+          }
+        }
+
+        // POST-PROCESSING: Perbaiki jika ada waktu yang tumpang tindih (overlap)
+        for (let i = 0; i < newLines.length - 1; i++) {
+          if (newLines[i].endSec > newLines[i + 1].startSec && newLines[i + 1].startSec > newLines[i].startSec) {
+            // Tarik mundur waktu keluar agar tidak menabrak baris berikutnya
+            newLines[i].endSec = +(newLines[i + 1].startSec - 0.1).toFixed(2);
           }
         }
 
