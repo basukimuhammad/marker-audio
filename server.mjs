@@ -179,7 +179,7 @@ const server = http.createServer((req, res) => {
   }
 
   // =========================================================
-  // ENDPOINT SINKRONISASI AI (WHISPER GROQ) - SMART DURATION
+  // ENDPOINT SINKRONISASI AI (WHISPER GROQ) - MINIMUM DURATION
   // =========================================================
   if (url === '/api/auto-sync' && req.method === 'POST') {
     let body = '';
@@ -227,15 +227,14 @@ const server = http.createServer((req, res) => {
 
         const cleanTxt = (txt) => txt.toLowerCase().replace(/[^a-z0-9]/g, '');
         
-        // Fuzzy match yang lebih pintar
         const fuzzyMatch = (aiWord, targetWord) => {
           if (!aiWord || !targetWord) return false;
           if (aiWord === targetWord) return true;
-          // Cocokkan jika 3 huruf pertama sama (misal "mendampingi" & "mendengar" -> "men")
           if (aiWord.length > 3 && targetWord.length > 3 && aiWord.substring(0, 3) === targetWord.substring(0, 3)) return true;
           return false;
         };
 
+        // 1. PEMETAAN AWAL
         for (let i = 0; i < newLines.length; i++) {
           const line = newLines[i];
           const lineWords = line.text.split(/\s+/).filter(Boolean).map(cleanTxt).filter(Boolean);
@@ -247,7 +246,6 @@ const server = http.createServer((req, res) => {
           let foundStart = null;
           let foundEnd = null;
 
-          // 1. Cari kata pertama
           for (let j = wordIndex; j < words.length; j++) {
             if (fuzzyMatch(cleanTxt(words[j].word), firstTarget)) {
               foundStart = words[j].start;
@@ -256,7 +254,6 @@ const server = http.createServer((req, res) => {
             }
           }
 
-          // 2. Cari kata terakhir
           if (foundStart !== null) {
             for (let j = wordIndex; j < words.length; j++) {
               if (fuzzyMatch(cleanTxt(words[j].word), lastTarget)) {
@@ -267,48 +264,35 @@ const server = http.createServer((req, res) => {
             }
           }
 
-          // 3. Terapkan Waktu & Smart Duration
           if (foundStart !== null) {
             line.startSec = +foundStart.toFixed(2);
-            
-            // Jika kata terakhir tidak ketemu, ATAU durasinya kependekan (misal cuma 1 detik)
-            if (foundEnd === null || (foundEnd - foundStart) < 1.0) {
-                // Estimasi: 1 kata = 0.45 detik. Minimal 2 detik.
-                const estDur = Math.max(2.0, lineWords.length * 0.45);
-                line.endSec = +(line.startSec + estDur).toFixed(2);
-            } else {
-                line.endSec = +foundEnd.toFixed(2);
-            }
+            line.endSec = foundEnd !== null ? +foundEnd.toFixed(2) : +(line.startSec + 2).toFixed(2);
           } else {
-            // Jika AI tidak mendeteksi awal lirik ini sama sekali
-            if (i > 0) {
-                line.startSec = newLines[i - 1].endSec;
-                const estDur = Math.max(2.0, lineWords.length * 0.45);
-                line.endSec = +(line.startSec + estDur).toFixed(2);
-            } else {
-                line.startSec = 0;
-                line.endSec = 2;
-            }
+            // Jika tidak ketemu, taruh di akhir baris sebelumnya
+            line.startSec = i > 0 ? newLines[i - 1].endSec : 0;
+            line.endSec = +(line.startSec + 2).toFixed(2);
           }
         }
 
-        // 4. POST-PROCESSING: Rapikan jika ada waktu yang tabrakan
-        for (let i = 0; i < newLines.length - 1; i++) {
-          // Jika garis waktu baris ini menabrak garis waktu baris berikutnya
-          if (newLines[i].endSec > newLines[i + 1].startSec) {
-            
-            // Berapa lama durasi baris ini saat ini?
-            const currentDur = newLines[i].endSec - newLines[i].startSec;
-            
-            // Jika durasinya masih wajar (lebih dari 1.5 detik), potong pas di batas baris berikutnya
-            if (currentDur > 1.5) {
-                newLines[i].endSec = +(newLines[i + 1].startSec - 0.05).toFixed(2);
-            } else {
-                // Jika durasinya sudah kependekan, JANGAN potong. 
-                // Malah dorong baris berikutnya agar mulai setelah baris ini selesai.
-                const estDur = Math.max(2.0, newLines[i].text.split(/\s+/).length * 0.45);
-                newLines[i].endSec = +(newLines[i].startSec + estDur).toFixed(2);
-                newLines[i + 1].startSec = +(newLines[i].endSec + 0.1).toFixed(2);
+        // 2. POST-PROCESSING: PAKSA DURASI MINIMAL & RAPISKAN
+        for (let i = 0; i < newLines.length; i++) {
+          const line = newLines[i];
+          const wordCount = line.text.split(/\s+/).filter(Boolean).length;
+          
+          // Durasi minimal = Jumlah kata * 0.4 detik (atau minimal 1.5 detik)
+          const minDuration = Math.max(1.5, wordCount * 0.4);
+          
+          // Jika durasi dari AI terlalu pendek (misal 0.43 detik), PAKSA jadi minimal
+          if ((line.endSec - line.startSec) < minDuration) {
+            line.endSec = +(line.startSec + minDuration).toFixed(2);
+          }
+
+          // Cegah tabrakan dengan baris berikutnya
+          if (i < newLines.length - 1) {
+            const nextLine = newLines[i + 1];
+            // Jika baris berikutnya mulai sebelum baris ini selesai, dorong baris berikutnya
+            if (nextLine.startSec < line.endSec) {
+              nextLine.startSec = +(line.endSec + 0.1).toFixed(2); // Beri jeda 0.1 detik
             }
           }
         }
